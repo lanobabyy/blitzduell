@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Blitz Duell</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070d1c;--line:#1f3a6b;--txt:#e9f0ff;--mut:#7f93bd;--red:#ff3b4f;--blue:#2f80ff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font:500 16px/1.4 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+input{-webkit-user-select:text;user-select:text;background:#0b1530;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 14px;font:600 16px Inter,sans-serif;width:100%;outline:none;transition:.2s}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2f80ff33}
+#bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(55% 45% at 10% 0%,#ff3b4f24,transparent 70%),radial-gradient(55% 45% at 90% 0%,#2f80ff2a,transparent 70%)}
+#bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%)}
+.hidden{display:none!important}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px}
+.logo{font:400 46px/1 'Bebas Neue',Impact,sans-serif;font-style:italic;letter-spacing:2px;display:flex;align-items:center;text-shadow:0 3px 0 #000}
+.logo svg{width:40px;height:40px;fill:var(--red);filter:drop-shadow(0 0 10px #ff3b4fbb);animation:zap 4s infinite}
+@keyframes zap{0%,90%,100%{opacity:1}92%{opacity:.25}94%{opacity:1}96%{opacity:.4}}
+.hr{display:flex;align-items:center;gap:14px}
+#turn{display:flex;align-items:center;gap:10px;padding:10px 20px;border-radius:40px;font-weight:900;text-transform:uppercase;letter-spacing:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#000),#0d1830);border:1px solid var(--c);box-shadow:0 0 24px color-mix(in srgb,var(--c) 50%,transparent);transition:.4s}
+#turn i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.6);opacity:.5}}
+.ibtn{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#0d1830cc;color:var(--mut);display:grid;place-items:center;transition:.2s}
+.ibtn:hover{color:#fff;border-color:var(--blue)}
+.screen{flex:1;padding:0 22px 14px}
+/* Setup */
+#setup{display:grid;place-items:center}
+.setup{width:min(780px,100%);padding:20px 0}
+.setup h1{font:400 60px/1 'Bebas Neue',Impact;font-style:italic;letter-spacing:1px}
+.sub{color:var(--mut);margin:6px 0 24px}
+.trow{display:grid;grid-template-columns:46px 1fr 1.4fr 46px;gap:10px;margin-bottom:10px;animation:rise .35s backwards}
+.swatch{border-radius:12px;border:2px solid #ffffff40;background:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}
+.sacts{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+/* Board */
+#game{display:flex;flex-direction:column;gap:16px}
+#board{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:10px;flex:1}
+.cat{background:linear-gradient(180deg,#d9203f,#8a0e25);border-radius:12px;padding:10px 8px;min-height:66px;display:grid;place-items:center;text-align:center;font-weight:900;font-size:clamp(11px,1.25vw,16px);text-transform:uppercase;letter-spacing:.5px;line-height:1.15;box-shadow:0 0 18px #ff3b4f50,inset 0 1px 0 #ffffff40;animation:drop .5s backwards}
+@keyframes drop{from{opacity:0;transform:translateY(-20px)}}
+.cell{position:relative;min-height:76px;border:1px solid #2f80ff80;border-radius:12px;background:linear-gradient(180deg,#1d4e9e,#0e2a5f);font:400 clamp(28px,3.6vw,48px)/1 'Bebas Neue',Impact;font-style:italic;letter-spacing:2px;text-shadow:0 2px 0 #0009;box-shadow:inset 0 1px 0 #ffffff30,0 4px 0 #061634;transition:transform .15s,box-shadow .2s;animation:pop .5s backwards cubic-bezier(.2,1.5,.4,1)}
+.cell:not(:disabled):hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #ffffff30,0 0 24px #2f80ff90}
+.cell:not(:disabled):active{transform:scale(.95)}
+.cell:disabled{cursor:default}
+.cell.wrong{background:#20252f;border-color:#2e3442;color:#454d5e;text-shadow:none;box-shadow:none}
+.cell.won{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 60%,#000),color-mix(in srgb,var(--c) 25%,#000));border-color:var(--c);color:#ffffffaa}
+.cell small{position:absolute;top:6px;left:4px;right:4px;font:900 10px Inter;font-style:normal;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+#teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.team{position:relative;border:2px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:16px;padding:12px 16px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 22%,#0d1830),#0a1328);transition:.35s}
+.team.active{border-color:var(--c);transform:translateY(-4px);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent),0 0 30px color-mix(in srgb,var(--c) 45%,transparent)}
+.team.active::before{content:"Am Zug";position:absolute;top:-11px;right:12px;background:var(--c);font:900 10px Inter;padding:3px 9px;border-radius:20px;letter-spacing:1px;text-transform:uppercase}
+.score{font:400 42px/1 'Bebas Neue',Impact;display:inline-block}
+.score.bump{animation:bump .7s}
+@keyframes bump{40%{transform:scale(1.4);color:var(--c)}}
+.tname{font-weight:900;text-transform:uppercase;font-size:14px}
+.pl{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Modals */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:#030712dd;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.card{position:relative;width:min(880px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#10203f,#0a1328);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 30px 90px #000b;animation:rise .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.95)}}
+.x{position:absolute;top:14px;right:14px;width:40px;height:40px}
+.qmeta{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-right:50px;flex-wrap:wrap}
+.chip{padding:6px 14px;border-radius:30px;background:#ffffff12;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.chip.tc{background:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 60%,transparent)}
+.qval{margin-left:auto;font:400 48px/1 'Bebas Neue',Impact;font-style:italic;color:#ffc21a;text-shadow:0 0 20px #ffc21a66}
+#qText{font-size:clamp(22px,3.2vw,36px);font-weight:900;text-align:center;line-height:1.25;margin:16px 0 28px;text-wrap:balance}
+#timer{width:140px;height:140px;margin:0 auto 24px;position:relative;display:grid;place-items:center}
+#timer svg{position:absolute;inset:0;transform:rotate(-90deg)}
+#timer circle{fill:none;stroke-width:10}
+#timer .bgc{stroke:#ffffff14}
+#ring{stroke:var(--c);stroke-linecap:round;filter:drop-shadow(0 0 8px var(--c))}
+#tNum{font:400 64px/1 'Bebas Neue',Impact}
+#timer.hot{animation:shake .25s infinite}
+#timer.hot #ring{stroke:var(--red)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.answer{border:1px solid #1fd07a70;background:linear-gradient(90deg,#1fd07a1c,#2f80ff1c);border-radius:18px;padding:18px;text-align:center;margin-bottom:24px;animation:flip .6s cubic-bezier(.2,1.3,.4,1);transform-origin:top}
+.answer small{display:block;color:var(--mut);font-weight:900;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+#qAns{font-size:clamp(22px,3vw,34px);font-weight:900;color:#7dffb6}
+@keyframes flip{from{opacity:0;transform:rotateX(80deg)}}
+.q-run .after,.q-rev .before{display:none}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#14254a;font-weight:700;font-size:15px;padding:12px 18px;border-radius:12px;transition:.15s}
+.btn:hover{filter:brightness(1.15)}
+.btn:active{transform:scale(.96)}
+.btn.big{font-size:19px;padding:16px 30px;border-radius:14px}
+.btn.ok{background:linear-gradient(180deg,#1fd07a,#10985a);border-color:#5cf0a6}
+.btn.no{background:linear-gradient(180deg,#ff3b4f,#b8142c);border-color:#ff7d8b}
+.btn.pri{background:linear-gradient(180deg,#2f80ff,#1653c4);border-color:#6aa6ff}
+/* Admin */
+.adm h3{font:400 34px/1 'Bebas Neue',Impact;letter-spacing:1px;display:flex;gap:10px;align-items:center}
+.adm h4{margin:20px 0 6px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+.row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 0;border-bottom:1px solid #ffffff0d}
+.row input[type=number]{width:96px;text-align:center}
+.row .aName{flex:1;min-width:80px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--blue)}
+.mini{border:1px solid var(--line);background:#14254a;border-radius:10px;padding:9px 11px;font-weight:700;font-size:13px;white-space:nowrap}
+.mini.on{background:var(--c);border-color:var(--c)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 8px var(--c)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.lock{display:grid;justify-items:center;gap:14px;text-align:center;padding:16px 0;max-width:320px;margin:auto}
+.lock .ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#2f80ff22;color:var(--blue)}
+.lock .ic svg{width:30px;height:30px}
+#codeErr{color:var(--red);font-weight:700;min-height:20px}
+.shake{animation:shake .3s 2}
+/* Win */
+.win{text-align:center;width:min(560px,100%)}
+.win .tro{width:84px;height:84px;margin:0 auto 6px;color:#ffc21a;filter:drop-shadow(0 0 20px #ffc21a88);animation:pop .7s cubic-bezier(.2,1.5,.4,1)}
+.win .tro svg{width:100%;height:100%;stroke-width:1.6}
+.win h2{font:400 58px/1 'Bebas Neue',Impact;letter-spacing:1px}
+#winList{list-style:none;margin:20px 0 24px;display:grid;gap:8px}
+#winList li{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#0b1530),#0b1530);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);font-weight:900;animation:rise .5s backwards}
+#winList li span{margin-left:auto;font:400 30px/1 'Bebas Neue',Impact}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+#confetti i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{top:110%;transform:translateX(80px) rotate(900deg)}}
+footer{text-align:center;color:#4f6290;font-size:12px;padding:8px 20px 14px}
+@media (max-width:700px){.logo{font-size:34px}#turn{padding:8px 12px;font-size:12px}.trow{grid-template-columns:40px 1fr 40px}.trow .tp{grid-column:2/3}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<header>
+  <div class="logo">BLITZ<svg viewBox="0 0 24 24"><path d="M13.5 1 3 14h7.5L9 23l11-13.5h-7.5z"/></svg>DUELL</div>
+  <div class="hr">
+    <div id="turn" class="hidden"></div>
+    <button class="ibtn" id="adminBtn" aria-label="Admin"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+  </div>
+</header>
+
+<section id="setup" class="screen">
+  <div class="setup">
+    <h1>Teams aufstellen</h1>
+    <p class="sub">Namen eintragen, Spieler hinzufügen, Farbe antippen zum Wechseln. Bis zu 6 Teams.</p>
+    <div id="teamList"></div>
+    <div class="sacts">
+      <button class="btn" id="addTeam"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Team hinzufügen</button>
+      <button class="btn pri big" id="start" style="margin-left:auto"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Spiel starten</button>
+    </div>
+    <div class="sacts"><button class="btn hidden" id="resume"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Letztes Spiel fortsetzen</button></div>
+  </div>
+</section>
+
+<main id="game" class="screen hidden">
+  <div id="board"></div>
+  <div id="teams"></div>
+</main>
+
+<div id="qModal" class="modal hidden">
+  <div class="card">
+    <button class="ibtn x" id="qCancel" aria-label="Abbrechen"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="qmeta"><span class="chip" id="qCat"></span><span class="chip tc" id="qTeam"></span><span class="qval" id="qVal"></span></div>
+    <div id="qText"></div>
+    <div class="before">
+      <div id="timer"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="54"/><circle id="ring" cx="60" cy="60" r="54"/></svg><span id="tNum"></span></div>
+      <div class="btns"><button class="btn" id="skip"><svg class="i" viewBox="0 0 24 24"><path d="M5 5v14l9-7zM18 5v14"/></svg>Antwort sofort zeigen</button></div>
+    </div>
+    <div class="after">
+      <div class="answer"><small>Richtige Antwort</small><div id="qAns"></div></div>
+      <div class="btns">
+        <button class="btn ok big" id="right"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Richtig</button>
+        <button class="btn no big" id="wrong"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Falsch</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="adminModal" class="modal hidden">
+  <div class="card adm" style="width:min(640px,100%)">
+    <button class="ibtn x" id="admClose" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Admin</h3>
+    <div id="adminBody"></div>
+  </div>
+</div>
+
+<div id="winModal" class="modal hidden">
+  <div class="card win">
+    <div class="tro"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/></svg></div>
+    <h2 id="winName"></h2>
+    <p class="sub" style="margin:0">gewinnt die Runde!</p>
+    <ol id="winList"></ol>
+    <div class="btns">
+      <button class="btn pri big" id="again">Neue Runde</button>
+      <button class="btn big" id="newTeams">Neue Teams</button>
+    </div>
+  </div>
+</div>
+<div id="confetti"></div>
+
+<footer>Privates Hobby-Projekt · nicht kommerziell · nur für Spieleabende unter Freunden · keine Datenerhebung, alles bleibt lokal im Browser</footer>
+
+<script>
+const Q={
+"Geografie":[["Hauptstadt von Italien?|Rom","Auf welchem Kontinent liegt Ägypten?|Afrika","Hauptstadt von Spanien?|Madrid"],["Längster Fluss Europas?|Wolga","Hauptstadt von Kanada?|Ottawa","Hauptstadt von Australien?|Canberra"],["In welchem Land liegt Timbuktu?|Mali","Größte Wüste der Welt (inkl. Kältewüsten)?|Antarktis","Welches Land hat die Form eines Stiefels?|Italien"],["Welches Land hat die meisten Zeitzonen?|Frankreich (12, mit Überseegebieten)","Hauptstadt von Kasachstan?|Astana","Wie heißt der tiefste See der Welt?|Baikalsee"]],
+"Geschichte":[["In welchem Jahr fiel die Berliner Mauer?|1989","Erster Mensch auf dem Mond?|Neil Armstrong","Welches Schiff sank 1912 nach einer Eisberg-Kollision?|Titanic"],["In welchem Jahr begann der Erste Weltkrieg?|1914","Erster Bundeskanzler der BRD?|Konrad Adenauer","In welchem Jahr endete der Zweite Weltkrieg?|1945"],["In welchem Jahr erreichte Kolumbus Amerika?|1492","Welche Stadt wurde 79 n. Chr. vom Vesuv verschüttet?|Pompeji","Welches Volk baute Machu Picchu?|Inka"],["Erster römischer Kaiser?|Augustus","Wie lange dauerte der Hundertjährige Krieg?|116 Jahre (1337–1453)","Welche Königin regierte Großbritannien von 1837 bis 1901?|Queen Victoria"]],
+"Tierwelt":[["Größtes Tier der Welt?|Blauwal","Wie viele Beine hat eine Spinne?|8","Schnellstes Landtier?|Gepard"],["Welches Säugetier kann richtig fliegen?|Fledermaus","Wie viele Herzen hat ein Oktopus?|3","Wie heißt ein Baby-Känguru?|Joey"],["Wie viele Magenabschnitte hat eine Kuh?|4","Welche Farbe hat die Haut eines Eisbären?|Schwarz","Welcher Vogel kann rückwärts fliegen?|Kolibri"],["Welches Tier hat die größten Augen?|Riesenkalmar","Welche Qualle gilt als biologisch unsterblich?|Turritopsis dohrnii","Wie viele Halswirbel hat eine Giraffe?|7"]],
+"Essen & Trinken":[["Aus welchem Land kommt Sushi?|Japan","Hauptzutat von Guacamole?|Avocado","Aus welchem Land kommt die Pizza?|Italien"],["Was ist Halloumi?|Ein Käse (aus Zypern)","Aus welcher Pflanze wird Tequila gemacht?|Agave","Woraus wird Tofu hergestellt?|Sojabohnen"],["Teuerstes Gewürz der Welt?|Safran","Welches Land produziert den meisten Kaffee?|Brasilien","Aus welchem Land stammt Pho?|Vietnam"],["Was bedeutet „al dente“ wörtlich?|„Zum Zahn“","Ungefähre Schärfe der Carolina Reaper?|ca. 1,6–2,2 Mio. Scoville","Aus welchem Land stammt Kimchi?|Korea"]],
+"Sport":[["Wie viele Spieler hat ein Fußballteam auf dem Feld?|11","Alle wie viele Jahre sind Olympische Sommerspiele?|4","In welcher Sportart gibt es einen Slam Dunk?|Basketball"],["Wer wurde 2014 Fußball-Weltmeister?|Deutschland","In welcher Sportart gibt es ein „Hole-in-One“?|Golf","Wie viele Ringe hat das olympische Logo?|5"],["Wie lang ist ein Marathon?|42,195 km","Wer gewann die erste Fußball-WM 1930?|Uruguay","Wie viele Spieler hat ein Volleyballteam auf dem Feld?|6"],["Höchstmögliches Break beim Snooker?|147","In welcher Stadt waren 1896 die ersten modernen Olympischen Spiele?|Athen","Wie viele Grand-Slam-Einzeltitel hat Novak Djokovic?|24"]],
+"Musik":[["Wie viele Saiten hat eine normale Gitarre?|6","Wer ist der „King of Pop“?|Michael Jackson","Wer singt „Shape of You“?|Ed Sheeran"],["Aus welchem Land kommt ABBA?|Schweden","Welche Band sang „Bohemian Rhapsody“?|Queen","Wie heißt Lady Gagas Hit von 2008 über Poker?|Poker Face"],["Wie viele Tasten hat ein Standard-Klavier?|88","Bürgerlicher Name von Eminem?|Marshall Mathers","Aus welcher Stadt kamen die Beatles?|Liverpool"],["Welcher Komponist war bei seiner 9. Sinfonie fast taub?|Beethoven","In welchem Jahr starb Elvis Presley?|1977","Wie viele Sinfonien schrieb Beethoven?|9"]],
+"Film & Serien":[["Wie heißt der Schneemann aus „Die Eiskönigin“?|Olaf","Welcher Zauberer hat eine blitzförmige Narbe?|Harry Potter","Welche Farbe hat Shrek?|Grün"],["Wie heißt die Stadt in „Stranger Things“?|Hawkins","Wie heißt der Chemielehrer in „Breaking Bad“?|Walter White","Wie heißt der Löwe in „Der König der Löwen“?|Simba"],["Erster nicht-englischsprachiger Film, der den Oscar als Bester Film gewann?|Parasite","Wie viele Infinity-Steine gibt es im MCU?|6","Wie heißt das Land in „Black Panther“?|Wakanda"],["Regisseur von „Pulp Fiction“?|Quentin Tarantino","Erfolgreichster Film aller Zeiten (Einspiel)?|Avatar (2009)","In welcher Stadt spielt „Haus des Geldes“ (Staffel 1)?|Madrid"]],
+"Wissenschaft":[["Chemische Formel von Wasser?|H₂O","Wann kocht Wasser auf Meereshöhe?|100 °C","Welches Gas atmen wir zum Leben ein?|Sauerstoff"],["Chemisches Symbol für Gold?|Au","Was misst man in Hertz?|Frequenz","Was ist die härteste natürliche Substanz?|Diamant"],["Welches Element hat die Ordnungszahl 1?|Wasserstoff","Wie schnell ist Licht ungefähr?|ca. 300.000 km/s","Chemisches Symbol für Eisen?|Fe"],["Häufigstes Gas in der Erdatmosphäre?|Stickstoff (~78 %)","Welches Metall ist bei Raumtemperatur flüssig?|Quecksilber","Wie viele Elemente hat das Periodensystem?|118"]],
+"Marken & Logos":[["Welche Marke hat einen angebissenen Apfel als Logo?|Apple","Hauptfarbe des Coca-Cola-Logos?|Rot","Welche Marke hat den „Swoosh“?|Nike"],["Welche Automarke hat ein springendes Pferd im Logo?|Ferrari","Aus welchem Land kommt IKEA?|Schweden","Welches Tier ist im Logo von Lamborghini?|Stier"],["Wofür steht BMW?|Bayerische Motoren Werke","Wie viele Ringe hat das Audi-Logo?|4","Welches Tier ist im Logo von Lacoste?|Krokodil"],["Wofür steht H&M?|Hennes & Mauritz","Was bedeutet „Lego“ (dänisch „leg godt“)?|„Spiel gut“","Welche Figur ist im Starbucks-Logo?|Eine Sirene (Meerjungfrau)"]],
+"Gaming & Internet":[["Wie heißt der Klempner von Nintendo?|Mario","Streaming-Plattform mit lila Logo?|Twitch","Wie heißt Marios Bruder?|Luigi"],["In welchem Spiel explodieren Creeper?|Minecraft","Welche Firma entwickelte Fortnite?|Epic Games","Wie heißt der blaue Igel von Sega?|Sonic"],["Wie viele Zeichen hatte ein Tweet ursprünglich max.?|140","In welchem Jahr wurde YouTube gegründet?|2005","Wie heißt die Hauptfigur in „The Legend of Zelda“?|Link"],["Welches ist das meistverkaufte Videospiel aller Zeiten?|Minecraft","In welchem Jahr erschien die erste PlayStation (Japan)?|1994","Wie hieß Facebook bei der Gründung?|TheFacebook"]],
+"Sprache & Wörter":[["Gegenteil von „hell“?|Dunkel","Wie viele Buchstaben hat das Alphabet (ohne Ä, Ö, Ü, ß)?|26","Was heißt „Danke“ auf Spanisch?|Gracias"],["Was bedeutet „Bonjour“?|Guten Tag","Wort, das rückwärts gleich ist?|Palindrom","Was heißt „Katze“ auf Italienisch?|Gatto"],["Was bedeutet „carpe diem“?|Nutze den Tag","Welches deutsche Wort benutzen Engländer für Vorschule?|Kindergarten","Wie heißt die Mehrzahl von „Atlas“?|Atlanten / Atlasse"],["Sprache mit den meisten Muttersprachlern?|Mandarin-Chinesisch","Was ist ein Oxymoron?|Widerspruch in sich, z. B. „bittersüß“","Welche Sprache spricht man in Brasilien?|Portugiesisch"]],
+"Mathe & Zahlen":[["7 × 8?|56","Wie viele Seiten hat ein Sechseck?|6","Was ist die Hälfte von 150?|75"],["Wurzel aus 144?|12","Wie viele Sekunden hat eine Stunde?|3.600","15 % von 200?|30"],["Nächste Primzahl nach 89?|97","Wie viele Kanten hat ein Würfel?|12","Was ist 13 × 13?|169"],["2 hoch 10?|1.024","Pi auf 5 Nachkommastellen?|3,14159","Wie viele Nullen hat eine Milliarde?|9"]],
+"Deutschland":[["Wie viele Bundesländer hat Deutschland?|16","Farben der deutschen Flagge?|Schwarz, Rot, Gold","In welcher Stadt steht das Brandenburger Tor?|Berlin"],["Höchster Berg Deutschlands?|Zugspitze","Welcher Fluss fließt durch Köln?|Rhein","In welcher Stadt ist das Oktoberfest?|München"],["Flächenmäßig größtes Bundesland?|Bayern","Wie hoch ist die Zugspitze ungefähr?|2.962 m","Welche Insel ist Deutschlands größte?|Rügen"],["Kleinstes Bundesland (Fläche)?|Bremen","In welchem Jahr wurde die D-Mark eingeführt?|1948","Wie heißt der längste Fluss, der nur durch Deutschland fließt?|Weser"]],
+"Körper & Medizin":[["Wie viele Zähne hat ein Erwachsener normalerweise?|32","Welches Organ pumpt Blut?|Herz","Wie viele Finger hat ein Mensch insgesamt?|10"],["Größtes Organ des Menschen?|Haut","Welche Blutgruppe ist Universalspender?|0 negativ","Wo sitzt der Meniskus?|Im Knie"],["Wie viele Knochen hat ein Erwachsener?|206","Kleinster Knochen des Körpers?|Steigbügel (im Ohr)","Wie viele Herzkammern hat der Mensch?|4 (2 Kammern + 2 Vorhöfe)"],["Wie viel Blut hat ein Erwachsener ca.?|5–6 Liter","Wer entdeckte das Penicillin?|Alexander Fleming","Wie heißt der längste Knochen?|Oberschenkelknochen (Femur)"]],
+"Weltraum":[["Welcher ist der „Rote Planet“?|Mars","Wie heißt unser Stern?|Sonne","Welcher Himmelskörper umkreist die Erde?|Mond"],["Größter Planet im Sonnensystem?|Jupiter","Wie viele Planeten hat unser Sonnensystem?|8","Welcher Planet hat die auffälligsten Ringe?|Saturn"],["Wie lange braucht Sonnenlicht zur Erde?|ca. 8 Minuten","Heißester Planet?|Venus","Welcher Planet ist der Sonne am nächsten?|Merkur"],["Nächste große Nachbargalaxie?|Andromeda","Welcher Planet hat die meisten bekannten Monde?|Saturn","Wie weit ist der Mond entfernt?|ca. 384.400 km"]],
+"Erfindungen":[["Wem wird die Glühbirne meist zugeschrieben?|Thomas Edison","Wer gilt als Erfinder des Telefons?|Alexander Graham Bell","Wer hat die Schwerkraft beschrieben (Apfel)?|Isaac Newton"],["Wer erfand den Buchdruck mit beweglichen Lettern?|Johannes Gutenberg","In welchem Jahr kam das erste iPhone?|2007","Welche Brüder bauten das erste Motorflugzeug?|Gebrüder Wright"],["Wer baute 1886 das erste Automobil?|Carl Benz","Welches Land erfand das Papier?|China","Wer entwickelte die Relativitätstheorie?|Albert Einstein"],["Wer erfand das World Wide Web?|Tim Berners-Lee","Wofür steht das L in LASER?|Light","Wer erfand den Dynamit?|Alfred Nobel"]],
+"Kunst & Literatur":[["Wer malte die Mona Lisa?|Leonardo da Vinci","Wer schrieb „Romeo und Julia“?|William Shakespeare","Wer schrieb „Harry Potter“?|J. K. Rowling"],["Wer schrieb „Faust“?|Goethe","Welcher Maler schnitt sich ein Stück Ohr ab?|Vincent van Gogh","Wer schrieb „Die Bremer Stadtmusikanten“ auf?|Brüder Grimm"],["In welchem Museum hängt die Mona Lisa?|Louvre (Paris)","Wer schrieb „1984“?|George Orwell","Wer malte „Die Sternennacht“?|Vincent van Gogh"],["Wer malte „Der Schrei“?|Edvard Munch","Wer schrieb „Die Verwandlung“?|Franz Kafka","Wer meißelte den David in Florenz?|Michelangelo"]],
+"Schätzfragen":[["Wie viele UN-Mitgliedsstaaten gibt es?|193","Wie hoch ist der Eiffelturm ca.?|330 m","Wie viele Tage hat ein Schaltjahr?|366"],["Wie viele Einwohner hat Deutschland ca.?|ca. 84 Mio.","Wie lang ist die Chinesische Mauer (alle Abschnitte)?|ca. 21.000 km","Wie hoch ist der Mount Everest?|8.849 m"],["Wie viele Menschen leben auf der Erde?|ca. 8,2 Mrd.","Wie tief ist der Marianengraben?|ca. 11.000 m","Wie alt ist die Erde?|ca. 4,5 Mrd. Jahre"],["Wie hoch ist der Burj Khalifa?|828 m","Wie viele Sprachen gibt es weltweit ca.?|ca. 7.000","Wie schnell dreht sich die Erde am Äquator?|ca. 1.670 km/h"]]
+};
+const IC={x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',lock:'<svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'};
+const COLORS=['#ff3b4f','#2f80ff','#1fd07a','#ffc21a','#b05cff','#ff7a1a'];
+const VALS=[100,200,300,500];
+const $=s=>document.querySelector(s);
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+let S=ls('bd_state',null);
+let cfg=Object.assign({time:10,penalty:false,cats:6,sound:true},ls('bd_cfg',{}));
+let used=new Set(ls('bd_used',[]));
+let setupTeams=[{name:'Team Rot',players:'',color:COLORS[0]},{name:'Team Blau',players:'',color:COLORS[1]}];
+let cur=null,raf=0,bumped=-1,unlocked=false,ac;
+const save=()=>{localStorage.setItem('bd_state',JSON.stringify(S));localStorage.setItem('bd_cfg',JSON.stringify(cfg));localStorage.setItem('bd_used',JSON.stringify([...used]))};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function pick(cat,t){const pool=Q[cat][t];let free=pool.filter(x=>!used.has(x));if(!free.length){pool.forEach(x=>used.delete(x));free=pool.slice()}const s=free[Math.random()*free.length|0];used.add(s);const[q,a]=s.split('|');return{q,a}}
+function newBoard(){return shuffle(Object.keys(Q)).slice(0,cfg.cats).map(c=>({cat:c,cells:VALS.map((v,t)=>({v,...pick(c,t),st:null}))}))}
+
+/* Setup */
+function renderSetup(){
+  $('#teamList').innerHTML=setupTeams.map((t,i)=>`<div class="trow" style="--c:${t.color};animation-delay:${i*50}ms"><button class="swatch" data-i="${i}" aria-label="Farbe"></button><input class="tn" data-i="${i}" value="${esc(t.name)}" placeholder="Teamname"><input class="tp" data-i="${i}" value="${esc(t.players)}" placeholder="Spieler, mit Komma getrennt">${setupTeams.length>2?`<button class="ibtn rm" data-i="${i}" aria-label="Entfernen">${IC.x}</button>`:'<span></span>'}</div>`).join('');
+  $('#addTeam').classList.toggle('hidden',setupTeams.length>=6);
+  $('#resume').classList.toggle('hidden',!S);
+}
+$('#teamList').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(t.classList.contains('tn'))setupTeams[i].name=t.value;if(t.classList.contains('tp'))setupTeams[i].players=t.value});
+$('#teamList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+  if(b.classList.contains('swatch')){const taken=setupTeams.map(t=>t.color);let k=COLORS.indexOf(setupTeams[i].color);do k=(k+1)%COLORS.length;while(taken.includes(COLORS[k])&&taken.length<COLORS.length);setupTeams[i].color=COLORS[k]}
+  if(b.classList.contains('rm'))setupTeams.splice(i,1);renderSetup()});
+$('#addTeam').onclick=()=>{const c=COLORS.find(c=>!setupTeams.some(t=>t.color===c));const n={'#ff3b4f':'Rot','#2f80ff':'Blau','#1fd07a':'Grün','#ffc21a':'Gelb','#b05cff':'Lila','#ff7a1a':'Orange'}[c];setupTeams.push({name:'Team '+n,players:'',color:c});renderSetup()};
+$('#start').onclick=()=>{S={teams:setupTeams.map(t=>({...t,name:t.name.trim()||'Team',score:0})),turn:0,board:newBoard()};save();showGame()};
+$('#resume').onclick=showGame;
+function showSetup(){if(S)setupTeams=S.teams.map(({name,players,color})=>({name,players,color}));$('#game').classList.add('hidden');$('#turn').classList.add('hidden');$('#setup').classList.remove('hidden');renderSetup()}
+function showGame(){$('#setup').classList.add('hidden');$('#game').classList.remove('hidden');$('#turn').classList.remove('hidden');render()}
+
+/* Board */
+function render(){
+  const b=$('#board'),n=S.board.length;b.style.setProperty('--cols',n);
+  let h=S.board.map((c,i)=>`<div class="cat" style="animation-delay:${i*60}ms">${esc(c.cat)}</div>`).join('');
+  for(let r=0;r<4;r++)h+=S.board.map((c,ci)=>{const x=c.cells[r],tm=typeof x.st==='number'?S.teams[x.st]:null;
+    return `<button class="cell${x.st==='w'?' wrong':''}${tm?' won':''}" data-c="${ci}" data-r="${r}" style="animation-delay:${(r*n+ci)*22}ms;${tm?'--c:'+tm.color:''}"${x.st!==null?' disabled':''}>${tm?`<small>${esc(tm.name)}</small>`:''}${x.v}</button>`}).join('');
+  b.innerHTML=h;renderTeams();
+}
+function renderTeams(){
+  $('#teams').innerHTML=S.teams.map((t,i)=>`<div class="team${i===S.turn?' active':''}" style="--c:${t.color}"><div class="score${i===bumped?' bump':''}">${t.score}</div><div class="tname">${esc(t.name)}</div><div class="pl">${esc(t.players)||'&nbsp;'}</div></div>`).join('');bumped=-1;
+  const t=S.teams[S.turn];$('#turn').style.setProperty('--c',t.color);$('#turn').innerHTML=`<i></i>${esc(t.name)} ist dran`;
+}
+$('#board').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b&&!b.disabled)openQ(+b.dataset.c,+b.dataset.r)});
+
+/* Frage */
+function openQ(ci,r){
+  unlockAudio();const c=S.board[ci],x=c.cells[r],t=S.teams[S.turn];cur={ci,r};
+  $('#qModal').style.setProperty('--c',t.color);
+  $('#qCat').textContent=c.cat;$('#qTeam').textContent=t.name;$('#qVal').textContent=x.v;$('#qText').textContent=x.q;$('#qAns').textContent=x.a;
+  $('#qModal').className='modal q-run';startTimer();
+}
+function startTimer(){
+  const T=cfg.time*1000,end=performance.now()+T,ring=$('#ring'),L=2*Math.PI*54;let last=-1;
+  ring.style.strokeDasharray=L;$('#timer').classList.remove('hot');
+  const step=now=>{const left=Math.max(0,end-now),s=Math.ceil(left/1000);
+    ring.style.strokeDashoffset=L*(1-left/T);
+    if(s!==last){last=s;$('#tNum').textContent=s;if(s<=3&&s>0){beep(880,.09);$('#timer').classList.add('hot')}}
+    if(left<=0){beep(180,.5,'sawtooth');reveal();return}raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+}
+function reveal(){cancelAnimationFrame(raf);$('#qModal').className='modal q-rev'}
+function judge(ok){
+  const x=S.board[cur.ci].cells[cur.r],ti=S.turn;
+  if(ok){x.st=ti;S.teams[ti].score+=x.v;bumped=ti;beep(660,.1);setTimeout(()=>beep(990,.18),110)}
+  else{x.st='w';if(cfg.penalty){S.teams[ti].score-=x.v;bumped=ti}beep(140,.3,'square')}
+  S.turn=(ti+1)%S.teams.length;$('#qModal').className='modal hidden';save();render();
+  if(S.board.every(c=>c.cells.every(x=>x.st!==null)))setTimeout(win,800);
+}
+$('#skip').onclick=reveal;
+$('#right').onclick=()=>judge(true);
+$('#wrong').onclick=()=>judge(false);
+$('#qCancel').onclick=()=>{cancelAnimationFrame(raf);$('#qModal').className='modal hidden'};
+
+/* Sound */
+function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(f,d,type='sine'){if(!cfg.sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+
+/* Sieger */
+function win(){
+  const r=[...S.teams].sort((a,b)=>b.score-a.score);
+  $('#winName').textContent=r[0].name;
+  $('#winList').innerHTML=r.map((t,i)=>`<li style="--c:${t.color};animation-delay:${300+i*120}ms"><b>${i+1}.</b>${esc(t.name)}<span>${t.score}</span></li>`).join('');
+  $('#winModal').classList.remove('hidden');
+  const box=$('#confetti');box.innerHTML='';
+  for(let i=0;i<140;i++){const d=document.createElement('i');d.style.cssText=`left:${Math.random()*100}%;background:${COLORS[i%6]};animation-delay:${Math.random()*1.8}s;animation-duration:${2.4+Math.random()*2.2}s`;box.appendChild(d)}
+  setTimeout(()=>box.innerHTML='',7000);
+}
+$('#again').onclick=()=>{S.teams.forEach(t=>t.score=0);S.turn=0;S.board=newBoard();save();$('#winModal').classList.add('hidden');render()};
+$('#newTeams').onclick=()=>{$('#winModal').classList.add('hidden');showSetup()};
+
+/* Admin */
+$('#adminBtn').onclick=()=>{$('#adminModal').classList.remove('hidden');renderAdmin()};
+$('#admClose').onclick=()=>$('#adminModal').classList.add('hidden');
+$('#adminModal').onclick=e=>{if(e.target.id==='adminModal')$('#adminModal').classList.add('hidden')};
+function renderAdmin(){
+  const a=$('#adminBody');
+  if(!unlocked){
+    a.innerHTML=`<form id="codeF" class="lock"><div class="ic">${IC.lock}</div><p>Admin-Code eingeben</p><input id="code" type="password" autocomplete="off" autocapitalize="off"><button class="btn pri" type="submit" style="width:100%;justify-content:center">Entsperren</button><div id="codeErr"></div></form>`;
+    $('#codeF').onsubmit=e=>{e.preventDefault();if($('#code').value.trim().toLowerCase()==='jayosch'){unlocked=true;renderAdmin()}else{const f=$('#codeF');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');$('#codeErr').textContent='Falscher Code';$('#code').value=''}};
+    setTimeout(()=>$('#code')&&$('#code').focus(),50);return;
+  }
+  a.innerHTML=`<h4>Einstellungen</h4>
+  <label class="row">Countdown in Sekunden<input type="number" id="aTime" min="3" max="120" value="${cfg.time}"></label>
+  <label class="row">Kategorien pro Board (3–8, gilt ab neuem Board)<input type="number" id="aCats" min="3" max="8" value="${cfg.cats}"></label>
+  <label class="row">Minuspunkte bei falscher Antwort<input type="checkbox" id="aPen"${cfg.penalty?' checked':''}></label>
+  <label class="row">Sound<input type="checkbox" id="aSnd"${cfg.sound?' checked':''}></label>
+  ${S?`<h4>Teams, Punkte &amp; Zug</h4>${S.teams.map((t,i)=>`<div class="row" style="--c:${t.color}"><span class="dot"></span><input class="aName" data-i="${i}" value="${esc(t.name)}"><button class="mini" data-d="-100" data-i="${i}">−100</button><input type="number" class="aScore" data-i="${i}" value="${t.score}"><button class="mini" data-d="100" data-i="${i}">+100</button><button class="mini${i===S.turn?' on':''}" data-t="${i}">Am Zug</button></div>`).join('')}`:''}
+  <h4>Aktionen</h4><div class="acts">
+  ${S?`<button class="btn" data-a="board">Neues Board mischen</button><button class="btn" data-a="reset">Punkte zurücksetzen</button><button class="btn" data-a="end">Runde beenden</button><button class="btn" data-a="setup">Teams bearbeiten</button>`:''}
+  <button class="btn" data-a="mem">Fragen-Gedächtnis leeren (${used.size})</button><button class="btn" data-a="lock">${IC.lock}Sperren</button></div>`;
+}
+$('#adminBody').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i;
+  if(t.id==='aTime')cfg.time=Math.min(120,Math.max(3,+t.value||10));
+  if(t.id==='aCats')cfg.cats=Math.min(8,Math.max(3,+t.value||6));
+  if(t.id==='aPen')cfg.penalty=t.checked;
+  if(t.id==='aSnd')cfg.sound=t.checked;
+  if(t.classList.contains('aName'))S.teams[i].name=t.value.trim()||'Team';
+  if(t.classList.contains('aScore'))S.teams[i].score=+t.value||0;
+  save();if(S&&!$('#game').classList.contains('hidden'))render();
+});
+$('#adminBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.type==='submit')return;const i=+b.dataset.i;
+  if(b.dataset.d){S.teams[i].score+=+b.dataset.d;bumped=i}
+  else if(b.dataset.t)S.turn=+b.dataset.t;
+  else switch(b.dataset.a){
+    case'board':if(!confirm('Neues Board mit neuen Kategorien & Fragen? Punkte bleiben.'))return;S.board=newBoard();break;
+    case'reset':if(!confirm('Alle Punkte auf 0 setzen?'))return;S.teams.forEach(t=>t.score=0);break;
+    case'end':$('#adminModal').classList.add('hidden');save();win();return;
+    case'setup':$('#adminModal').classList.add('hidden');save();showSetup();return;
+    case'mem':used.clear();break;
+    case'lock':unlocked=false;break;
+    default:return}
+  save();if(S&&!$('#game').classList.contains('hidden'))render();renderAdmin();
+});
+
+renderSetup();
+</script>
+</body>
+</html>
