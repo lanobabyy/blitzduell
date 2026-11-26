@@ -1,1 +1,3 @@
 # blitzduell
+
+# Privates Hobby projekt!!!
