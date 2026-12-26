@@ -251,6 +251,208 @@ const Q2={
 "Meer & Ozeane":[["Größter Ozean?|Pazifik","Welches Meer liegt an Deutschlands Nordwestküste?|Nordsee","Ist Meerwasser süß oder salzig?|Salzig","Welcher Fisch ist Nemo?|Clownfisch"],["Wie viele Ozeane gibt es meist offiziell?|5","In welchem Meer treibt man wegen des Salzes?|Totes Meer","Größtes Korallenriff der Welt?|Great Barrier Reef","Größter Fisch der Welt?|Walhai"],["Kleinster Ozean?|Arktischer Ozean","Wie viel der Erdoberfläche ist Wasser?|ca. 71 %","Welches Meer liegt zwischen Europa und Afrika?|Mittelmeer","Tiefste Stelle der Meere?|Challengertief (Marianengraben)"],["Welches Meer hat keine Küste?|Sargassosee","Meerenge zwischen Spanien und Marokko?|Straße von Gibraltar","Welche Strömung hält Europa warm?|Golfstrom","Wie viele Herzen hat ein Tintenfisch (Oktopus)?|3"]]
 };
 for(const k in Q2)Q[k]=Q[k]?Q[k].map((t,i)=>t.concat(Q2[k][i])):Q2[k];
+// ===== Mehr Fragen: G(Kategorie, Vorlage, 100er, 200er, 300er, 500er) – Format "Frage=Antwort;Frage=Antwort", {} = Platzhalter, leere Vorlage hängt "?" an =====
+function G(cat,tpl,...tiers){const C=Q[cat]??=[[],[],[],[]],seen=new Set(C.flat().map(x=>x.split('|')[0]));tiers.forEach((s,i)=>s.split(';').forEach(p=>{const k=p.indexOf('=');if(k<1)return;const w=p.slice(0,k).trim(),q=tpl?tpl.replace('{}',w):w+'?';if(!seen.has(q)){seen.add(q);C[i].push(q+'|'+p.slice(k+1).trim())}}))}
+// --- Neue Kategorien ---
+G("Städte der Welt","In welchem Land liegt {}?",
+`Mailand=Italien;Barcelona=Spanien;New York=USA;Hamburg=Deutschland;Salzburg=Österreich;Zürich=Schweiz;Manchester=England (Großbritannien);Nizza=Frankreich;Los Angeles=USA;Venedig=Italien;Rotterdam=Niederlande;Istanbul=Türkei`,
+`Rio de Janeiro=Brasilien;Sydney=Australien;Dubai=Vereinigte Arabische Emirate;Shanghai=China;Toronto=Kanada;Porto=Portugal;Krakau=Polen;Antalya=Türkei;Glasgow=Schottland (Großbritannien);Sankt Petersburg=Russland;Mumbai=Indien;Osaka=Japan`,
+`Marrakesch=Marokko;Göteborg=Schweden;Kapstadt=Südafrika;Tel Aviv=Israel;Split=Kroatien;Antwerpen=Belgien;Bergen=Norwegen;Thessaloniki=Griechenland;Vancouver=Kanada;Cancún=Mexiko;Auckland=Neuseeland;Brünn=Tschechien`,
+`Lagos=Nigeria;Karatschi=Pakistan;Guayaquil=Ecuador;Medellín=Kolumbien;Tampere=Finnland;Aarhus=Dänemark;Busan=Südkorea;Danang=Vietnam;Cluj-Napoca=Rumänien;Mombasa=Kenia;Košice=Slowakei;Timbuktu=Mali`);
+G("Kfz-Kennzeichen","Für welche Stadt steht das Kennzeichen „{}“?",
+`B=Berlin;M=München;HH=Hamburg;K=Köln;F=Frankfurt am Main;S=Stuttgart;D=Düsseldorf;L=Leipzig;H=Hannover;N=Nürnberg`,
+`DO=Dortmund;E=Essen;HB=Bremen;DD=Dresden;MA=Mannheim;BN=Bonn;KA=Karlsruhe;A=Augsburg;MZ=Mainz;WI=Wiesbaden;KI=Kiel;AC=Aachen`,
+`HL=Lübeck;BO=Bochum;DU=Duisburg;MS=Münster;BI=Bielefeld;FR=Freiburg;HD=Heidelberg;KS=Kassel;UL=Ulm;WÜ=Würzburg;R=Regensburg;EF=Erfurt;MD=Magdeburg;OS=Osnabrück`,
+`HRO=Rostock;GÖ=Göttingen;PB=Paderborn;IN=Ingolstadt;BS=Braunschweig;WOB=Wolfsburg;C=Chemnitz;J=Jena;SB=Saarbrücken;TR=Trier;KO=Koblenz;GE=Gelsenkirchen;FD=Fulda;FL=Flensburg;KN=Konstanz;PF=Pforzheim;HN=Heilbronn;BT=Bayreuth;PA=Passau;Z=Zwickau;W=Wuppertal;G=Gera`);
+G("Chemische Elemente","Welches Element hat das Symbol {}?",
+`H=Wasserstoff;O=Sauerstoff;C=Kohlenstoff;N=Stickstoff;He=Helium;Al=Aluminium;Ca=Calcium;Mg=Magnesium`,
+`Fe=Eisen;Au=Gold;Ag=Silber;Cu=Kupfer;Na=Natrium;Cl=Chlor;Zn=Zink;S=Schwefel;Ne=Neon`,
+`K=Kalium;Pb=Blei;Hg=Quecksilber;Sn=Zinn;Si=Silicium;P=Phosphor;Pt=Platin;U=Uran;Li=Lithium;F=Fluor;Ni=Nickel;Ti=Titan`,
+`W=Wolfram;Sb=Antimon;Co=Cobalt;Mn=Mangan;Cr=Chrom;Ar=Argon;Kr=Krypton;Br=Brom;B=Bor;Rn=Radon;Ra=Radium;Pu=Plutonium;Xe=Xenon;As=Arsen;Bi=Bismut;Ba=Barium`);
+G("Wer singt das?","Von wem ist der Song „{}“?",
+`Thriller=Michael Jackson;Shake It Off=Taylor Swift;Atemlos durch die Nacht=Helene Fischer;Shape of You=Ed Sheeran;99 Luftballons=Nena;Dancing Queen=ABBA;We Will Rock You=Queen;Baby=Justin Bieber;Bad Guy=Billie Eilish;Waka Waka=Shakira;Yellow Submarine=The Beatles`,
+`Rolling in the Deep=Adele;Umbrella=Rihanna;Poker Face=Lady Gaga;Firework=Katy Perry;Levitating=Dua Lipa;Blinding Lights=The Weeknd;Last Christmas=Wham!;Auf uns=Andreas Bourani;Männer=Herbert Grönemeyer;Lose Yourself=Eminem;Believer=Imagine Dragons;Viva la Vida=Coldplay;Just the Way You Are=Bruno Mars`,
+`Smells Like Teen Spirit=Nirvana;Take On Me=a-ha;Like a Prayer=Madonna;Purple Rain=Prince;Wonderwall=Oasis;Highway to Hell=AC/DC;Wind of Change=Scorpions;Haus am See=Peter Fox;Major Tom (Völlig losgelöst)=Peter Schilling;Cordula Grün=Josh.;Girls Just Want to Have Fun=Cyndi Lauper;Hips Don’t Lie=Shakira;Rock Me Amadeus=Falco`,
+`Africa=Toto;Hotel California=Eagles;Sweet Dreams (Are Made of This)=Eurythmics;Losing My Religion=R.E.M.;Space Oddity=David Bowie;Boulevard of Broken Dreams=Green Day;Back to Black=Amy Winehouse;Enjoy the Silence=Depeche Mode;Stairway to Heaven=Led Zeppelin;What a Wonderful World=Louis Armstrong;Zombie=The Cranberries;Creep=Radiohead;Paranoid=Black Sabbath`);
+G("Emoji-Filmrätsel","Welcher Film ist das? {}",
+`🦁👑=Der König der Löwen;🚢🧊=Titanic;🕷️🧑=Spider-Man;🐠🔍=Findet Nemo;❄️👸⛄=Die Eiskönigin;🧙⚡👓=Harry Potter;🦇👨=Batman;🐼🥋=Kung Fu Panda`,
+`🐀👨‍🍳=Ratatouille;🦖🏞️=Jurassic Park;🎈🏠👴=Oben;👻🚫=Ghostbusters;👧🐺🥀🏰=Die Schöne und das Biest;🧞‍♂️🪔🐒=Aladdin;🏠👦🎄=Kevin – Allein zu Haus;🧸🤠🚀=Toy Story`,
+`🦈🏖️=Der weiße Hai;🤖🌱=WALL·E;🍫🏭=Charlie und die Schokoladenfabrik;👠👗😈=Der Teufel trägt Prada;💍🌋🧝=Der Herr der Ringe;👽🚲🌕=E.T.;🤡🎈=Es;🐵🌍=Planet der Affen;🏴‍☠️🌊🚢=Fluch der Karibik`,
+`🔕🐑=Das Schweigen der Lämmer;⏰🚗⚡=Zurück in die Zukunft;🏃🍫🦐=Forrest Gump;💤🌀🏙️=Inception;💊🕶️💻=Matrix;🪓🚪🏨=Shining;🌃🏛️🗿=Nachts im Museum;🥊🐔🏃=Rocky;🐺💵📈=The Wolf of Wall Street`);
+G("Sprichwörter","Wie geht’s weiter? „{} …“",
+`Wer andern eine Grube gräbt=… fällt selbst hinein;Der frühe Vogel=… fängt den Wurm;Übung macht=… den Meister;Viele Köche=… verderben den Brei;Ende gut=… alles gut;Ohne Fleiß=… kein Preis;Lügen haben=… kurze Beine;Aller Anfang=… ist schwer`,
+`Morgenstund=… hat Gold im Mund;Der Apfel fällt=… nicht weit vom Stamm;Was du heute kannst besorgen=… das verschiebe nicht auf morgen;Stille Wasser=… sind tief;Wer zuletzt lacht=… lacht am besten;Hunde, die bellen=… beißen nicht;Kleinvieh=… macht auch Mist;Reden ist Silber=… Schweigen ist Gold`,
+`Einem geschenkten Gaul=… schaut man nicht ins Maul;Wer im Glashaus sitzt=… soll nicht mit Steinen werfen;Steter Tropfen=… höhlt den Stein;Wenn die Katze aus dem Haus ist=… tanzen die Mäuse auf dem Tisch;Wie man in den Wald hineinruft=… so schallt es heraus;Wer A sagt=… muss auch B sagen;Es ist nicht alles Gold=… was glänzt;Der Klügere=… gibt nach`,
+`Wer den Pfennig nicht ehrt=… ist des Talers nicht wert;Müßiggang ist=… aller Laster Anfang;Gebranntes Kind=… scheut das Feuer;Eine Krähe hackt der anderen=… kein Auge aus;Der Krug geht so lange zum Brunnen=… bis er bricht;Spare in der Zeit=… so hast du in der Not;Schuster=… bleib bei deinem Leisten;Des einen Freud=… ist des andern Leid;Gut Ding=… will Weile haben`);
+G("Währungen","Womit bezahlt man in diesem Land: {}?",
+`USA=US-Dollar;Großbritannien=Pfund;Schweiz=Franken;Japan=Yen;Österreich=Euro;Kanada=Kanadischer Dollar;Spanien=Euro;Australien=Australischer Dollar`,
+`Türkei=Lira;China=Yuan (Renminbi);Indien=Rupie;Russland=Rubel;Polen=Złoty;Schweden=Krone;Mexiko=Peso;Kroatien=Euro (seit 2023);Norwegen=Krone`,
+`Tschechien=Krone;Ungarn=Forint;Südkorea=Won;Südafrika=Rand;Brasilien=Real;Thailand=Baht;Israel=Schekel;Ägypten=Pfund;Serbien=Dinar`,
+`Ukraine=Hrywnja;Vietnam=Dong;Rumänien=Leu;Marokko=Dirham;Kasachstan=Tenge;Nigeria=Naira;Peru=Sol;Georgien=Lari;Albanien=Lek;Mongolei=Tugrik;Malaysia=Ringgit;Kenia=Schilling;Indonesien=Rupiah;Aserbaidschan=Manat`);
+G("Spanisch","Was heißt das spanische Wort „{}“?",
+`hola=Hallo;gracias=Danke;amigo=Freund;casa=Haus;agua=Wasser;sí=Ja;uno=Eins;adiós=Tschüss;playa=Strand`,
+`perro=Hund;gato=Katze;libro=Buch;rojo=Rot;leche=Milch;pan=Brot;noche=Nacht;escuela=Schule;sol=Sonne;por favor=Bitte`,
+`manzana=Apfel;ventana=Fenster;lunes=Montag;corazón=Herz;lluvia=Regen;hermano=Bruder;ciudad=Stadt;queso=Käse;verde=Grün;zapato=Schuh`,
+`mariposa=Schmetterling;cuchara=Löffel;biblioteca=Bibliothek;tortuga=Schildkröte;ayer=Gestern;izquierda=Links;naranja=Orange;paraguas=Regenschirm;sueño=Traum;cumpleaños=Geburtstag`);
+G("Französisch","Was heißt „{}“ auf Deutsch?",
+`bonjour=Guten Tag / Hallo;merci=Danke;oui=Ja;au revoir=Auf Wiedersehen;amour=Liebe;baguette=Stangenbrot;un, deux, trois=Eins, zwei, drei;rouge=Rot`,
+`chien=Hund;chat=Katze;maison=Haus;école=Schule;eau=Wasser;fromage=Käse;livre=Buch;soleil=Sonne;pomme=Apfel;s’il vous plaît=Bitte`,
+`fenêtre=Fenster;pomme de terre=Kartoffel;voiture=Auto;lundi=Montag;frère=Bruder;ville=Stadt;lait=Milch;nuit=Nacht;oiseau=Vogel;chaussure=Schuh`,
+`papillon=Schmetterling;pamplemousse=Grapefruit;parapluie=Regenschirm;écureuil=Eichhörnchen;hier=Gestern;gauche=Links;quatre-vingts=80;coccinelle=Marienkäfer;grenouille=Frosch;poubelle=Mülleimer`);
+G("Bücher & Autoren","Wer schrieb „{}“?",
+`Harry Potter=J. K. Rowling;Pippi Langstrumpf=Astrid Lindgren;Gregs Tagebuch=Jeff Kinney;Romeo und Julia=William Shakespeare;Hänsel und Gretel=Brüder Grimm (gesammelt);Max und Moritz=Wilhelm Busch;Die kleine Raupe Nimmersatt=Eric Carle`,
+`Faust=Johann Wolfgang von Goethe;Der Herr der Ringe=J. R. R. Tolkien;Emil und die Detektive=Erich Kästner;Der kleine Prinz=Antoine de Saint-Exupéry;Der Grüffelo=Julia Donaldson;Tintenherz=Cornelia Funke;Percy Jackson=Rick Riordan;Die unendliche Geschichte=Michael Ende`,
+`Die Tribute von Panem=Suzanne Collins;Es=Stephen King;Sherlock Holmes=Arthur Conan Doyle;Wilhelm Tell=Friedrich Schiller;Die kleine Meerjungfrau=Hans Christian Andersen;Oliver Twist=Charles Dickens;Biss zum Morgengrauen=Stephenie Meyer;Räuber Hotzenplotz=Otfried Preußler;Das Dschungelbuch=Rudyard Kipling`,
+`1984=George Orwell;Die Verwandlung=Franz Kafka;Stolz und Vorurteil=Jane Austen;Der alte Mann und das Meer=Ernest Hemingway;Frankenstein=Mary Shelley;Moby Dick=Herman Melville;Krieg und Frieden=Leo Tolstoi;Dracula=Bram Stoker;Das Parfum=Patrick Süskind;Don Quijote=Miguel de Cervantes;Der Besuch der alten Dame=Friedrich Dürrenmatt;Buddenbrooks=Thomas Mann`);
+G("Wahrzeichen","In welcher Stadt findet man das: {}?",
+`Brandenburger Tor=Berlin;Eiffelturm=Paris;Big Ben=London;Kolosseum=Rom;Freiheitsstatue=New York;Elbphilharmonie=Hamburg;Burj Khalifa=Dubai`,
+`Sagrada Família=Barcelona;Kreml und Roter Platz=Moskau;Schloss Schönbrunn=Wien;Golden Gate Bridge=San Francisco;Frauenkirche mit Zwiebeltürmen=München;Louvre=Paris;Rialtobrücke=Venedig;Hollywood-Schriftzug=Los Angeles;Akropolis=Athen`,
+`Hagia Sophia=Istanbul;Christusstatue (Cristo Redentor)=Rio de Janeiro;Zwinger=Dresden;Karlsbrücke=Prag;Atomium=Brüssel;Kleine Meerjungfrau=Kopenhagen;Petronas Towers=Kuala Lumpur;Verbotene Stadt=Peking;CN Tower=Toronto;Holstentor=Lübeck`,
+`Marina Bay Sands=Singapur;Space Needle=Seattle;Uffizien=Florenz;Alhambra=Granada;Porta Nigra=Trier;Torre de Belém=Lissabon;Prado=Madrid;Rijksmuseum=Amsterdam;Gateway Arch=St. Louis;Fischerbastei=Budapest;Taipei 101=Taipeh`);
+G("Marken-Herkunft","Aus welchem Land kommt die Marke {}?",
+`IKEA=Schweden;Adidas=Deutschland;McDonald’s=USA;Nintendo=Japan;Ferrari=Italien;Nike=USA;Haribo=Deutschland;Coca-Cola=USA`,
+`Samsung=Südkorea;LEGO=Dänemark;Sony=Japan;Red Bull=Österreich;H&M=Schweden;Rolex=Schweiz;Puma=Deutschland;Zara=Spanien;Huawei=China;Nutella (Ferrero)=Italien`,
+`Nokia=Finnland;Philips=Niederlande;Spotify=Schweden;Nestlé=Schweiz;Lacoste=Frankreich;Gucci=Italien;Xiaomi=China;Heineken=Niederlande;Swarovski=Österreich;LG=Südkorea;Aldi=Deutschland`,
+`Krating Daeng (Vorbild von Red Bull)=Thailand;Logitech=Schweiz;Lenovo=China;Bacardi (Gründung)=Kuba;Corona (Bier)=Mexiko;Shopify=Kanada;Canva=Australien;JBL=USA;Asics=Japan;Pandora (Schmuck)=Dänemark;Primark (Gründung)=Irland;Decathlon=Frankreich`);
+G("Figuren raten","Woher kennt man {}?",
+`Hermine Granger=Harry Potter;Patrick Star=SpongeBob Schwammkopf;Darth Vader=Star Wars;Bart=Die Simpsons;Pikachu=Pokémon;Buzz Lightyear=Toy Story;Elsa=Die Eiskönigin`,
+`Gollum=Der Herr der Ringe;Jack Sparrow=Fluch der Karibik;Katniss Everdeen=Die Tribute von Panem;Sheldon Cooper=The Big Bang Theory;Elfi (Eleven)=Stranger Things;Marty, Alex und Gloria=Madagascar;Gru=Ich – Einfach unverbesserlich;Onkel Fester=Die Addams Family`,
+`Walter White=Breaking Bad;Rachel, Ross und Joey=Friends;Neo=Matrix;Jon Schnee=Game of Thrones;Michael Scott=The Office;den Drachen Ohnezahn=Drachenzähmen leicht gemacht;Barney Stinson=How I Met Your Mother;Der Professor und Tokio=Haus des Geldes`,
+`Tony Montana=Scarface;Tyler Durden=Fight Club;Hannibal Lecter=Das Schweigen der Lämmer;Vito Corleone=Der Pate;Ellen Ripley=Alien;Thomas Shelby=Peaky Blinders;Dr. Gregory House=Dr. House;Vincent Vega=Pulp Fiction;Rick Deckard=Blade Runner`);
+G("Spiele-Studios","Welche Firma steckt hinter {}?",
+`Super Mario=Nintendo;Fortnite=Epic Games;Minecraft=Mojang;Die PlayStation=Sony;Die Xbox=Microsoft;EA Sports FC=Electronic Arts (EA);Animal Crossing=Nintendo`,
+`GTA=Rockstar Games;Assassin’s Creed=Ubisoft;League of Legends=Riot Games;Clash of Clans=Supercell;Counter-Strike=Valve;Candy Crush=King;Overwatch=Blizzard;Sonic=Sega`,
+`Angry Birds=Rovio;Pac-Man=Namco;Among Us=Innersloth;Street Fighter=Capcom;Red Dead Redemption=Rockstar Games;Tomb Raider (Original)=Core Design / Eidos;Half-Life=Valve;The Last of Us=Naughty Dog;PUBG=Krafton`,
+`Elden Ring=FromSoftware;The Witcher=CD Projekt Red;Skyrim=Bethesda;Genshin Impact=HoYoverse (miHoYo);Stardew Valley=ConcernedApe (Eric Barone);Fall Guys (Entwickler)=Mediatonic;Metal Gear Solid=Konami;Baldur’s Gate 3=Larian Studios;God of War=Santa Monica Studio;Hollow Knight=Team Cherry`);
+G("Abkürzungen","Wofür steht „{}“?",
+`LOL=Laughing out loud;USA=United States of America (Vereinigte Staaten von Amerika);EU=Europäische Union;PC=Personal Computer;z. B.=zum Beispiel;DJ=Disc Jockey;km/h=Kilometer pro Stunde;ADAC=Allgemeiner Deutscher Automobil-Club`,
+`WWW=World Wide Web;KI=Künstliche Intelligenz;GmbH=Gesellschaft mit beschränkter Haftung;ZDF=Zweites Deutsches Fernsehen;BRB=Be right back;DIY=Do it yourself;DRK=Deutsches Rotes Kreuz;TÜV=Technischer Überwachungsverein;WG=Wohngemeinschaft`,
+`UNO=United Nations Organization (Vereinte Nationen);PDF=Portable Document Format;GPS=Global Positioning System;BMW=Bayerische Motoren Werke;USB=Universal Serial Bus;FAQ=Frequently Asked Questions;FBI=Federal Bureau of Investigation;DNS (Biologie)=Desoxyribonukleinsäure;VIP=Very Important Person`,
+`NASA=National Aeronautics and Space Administration;LASER=Light Amplification by Stimulated Emission of Radiation;HTML=Hypertext Markup Language;RAM=Random Access Memory;BAföG=Bundesausbildungsförderungsgesetz;UNICEF=United Nations International Children’s Emergency Fund;ARD=Arbeitsgemeinschaft der öffentlich-rechtlichen Rundfunkanstalten der BRD;GIF=Graphics Interchange Format;IKEA=Ingvar Kamprad Elmtaryd Agunnaryd;SMS=Short Message Service`);
+G("Wahr oder falsch","Wahr oder falsch: {}.",
+`Spinnen sind Insekten=Falsch (Spinnentiere, 8 Beine);Pinguine können fliegen=Falsch;Die Sonne ist ein Stern=Wahr;Tomaten sind botanisch Früchte=Wahr;Delfine sind Fische=Falsch (Säugetiere);Ein Kilo Federn ist leichter als ein Kilo Eisen=Falsch;Berlin ist die Hauptstadt Deutschlands=Wahr`,
+`Bananen sind botanisch Beeren=Wahr;Goldfische haben nur 3 Sekunden Gedächtnis=Falsch;Haie sind Säugetiere=Falsch (Fische);Sydney ist die Hauptstadt Australiens=Falsch (Canberra);Honig wird bei richtiger Lagerung kaum schlecht=Wahr;Stiere werden durch die Farbe Rot wütend=Falsch (durch die Bewegung);Der Mond leuchtet selbst=Falsch`,
+`Erdbeeren sind botanisch Beeren=Falsch (Sammelnussfrüchte);Oktopusse haben drei Herzen=Wahr;Die Chinesische Mauer sieht man mit bloßem Auge vom Mond=Falsch;Auf der Venus ist ein Tag länger als ein Jahr=Wahr;Blitze schlagen nie zweimal am selben Ort ein=Falsch;Eisbären haben schwarze Haut=Wahr;Napoleon war für seine Zeit extrem klein=Falsch (ca. 1,68 m)`,
+`Wombats machen würfelförmigen Kot=Wahr;Heißes Wasser kann unter Umständen schneller gefrieren als kaltes=Wahr (Mpemba-Effekt, umstritten);Menschen nutzen nur 10 % ihres Gehirns=Falsch;Schottlands Nationaltier ist das Einhorn=Wahr;Russland hat mehr Fläche als der Pluto Oberfläche hat=Falsch (knapp: Pluto ca. 17,7 Mio. km²);Kleopatra lebte näher an der Mondlandung als am Bau der Cheops-Pyramide=Wahr;Glas ist eine sehr zähe Flüssigkeit=Falsch (amorpher Feststoff)`);
+// --- Automatisch erzeugt ---
+{const K=[[],[],[],[]],R=[[],[],[],[]],rom=n=>[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s,[v,z])=>{while(n>=v){s+=z;n-=v}return s},'');
+for(let a=3;a<10;a++)for(let b=a;b<10;b++)K[0].push(`${a} × ${b}?|${a*b}`);
+for(let i=0;i<30;i++){const a=27+i*7%60,b=18+i*11%70;K[1].push(i%2?`${a} + ${b}?|${a+b}`:`${a+b} − ${b}?|${a}`)}
+for(let a=12;a<20;a++)for(const b of[4,6,7,8])K[2].push(`${a} × ${b}?|${a*b}`);
+for(let a=13;a<26;a++)K[3].push(`${a}²?|${a*a}`);for(const a of[80,120,240,360,60])for(const p of[15,35,45])K[3].push(`${p} % von ${a}?|${a*p/100}`.replace(/(\d)\.(\d)/,'$1,$2'));
+[[4,6,7,8,9,11,12,14,15,16,19,20],[24,29,34,39,40,45,51,60,66,75,90,99],[110,144,150,199,240,400,444,500,555,600,900,950],[1066,1492,1789,1871,1918,1945,1969,1989,1999,2024,2049,3400]].forEach((l,i)=>l.forEach((n,j)=>R[i].push(j%2?`Schreibe ${n} als römische Zahl!|${rom(n)}`:`Welche Zahl ist ${rom(n)}?|${n}`)));
+Q["Kopfrechnen"]=K;Q["Römische Zahlen"]=R}
+// --- Bestehende Kategorien erweitert ---
+G("Hauptstädte","Hauptstadt von {}?",
+`Frankreich=Paris;Spanien=Madrid;Griechenland=Athen;Polen=Warschau;Dänemark=Kopenhagen;China=Peking`,
+`Schweden=Stockholm;Ungarn=Budapest;Tschechien=Prag;Irland=Dublin;Kroatien=Zagreb;Finnland=Helsinki;Belgien=Brüssel;Thailand=Bangkok;Südkorea=Seoul`,
+`Kanada=Ottawa;Australien=Canberra;Türkei=Ankara;Rumänien=Bukarest;Bulgarien=Sofia;Serbien=Belgrad;Peru=Lima;Kuba=Havanna;Kenia=Nairobi;Island=Reykjavík;Slowakei=Bratislava`,
+`Neuseeland=Wellington;Kasachstan=Astana;Mongolei=Ulaanbaatar;Slowenien=Ljubljana;Lettland=Riga;Litauen=Vilnius;Georgien=Tiflis;Nepal=Kathmandu;Uruguay=Montevideo;Äthiopien=Addis Abeba;Aserbaidschan=Baku;Ghana=Accra`);
+G("Flaggen","Welches Land hat diese Flagge: {}?",
+`schwarz-rot-gold, waagerecht=Deutschland;roter Kreis auf Weiß=Japan;weißes Kreuz auf Rot=Schweiz;grün-weiß-rot, senkrecht=Italien;blau-weiß-rot, senkrecht=Frankreich`,
+`gelbes Kreuz auf Blau=Schweden;weißer Halbmond und Stern auf Rot=Türkei;weiß oben, rot unten=Polen;weißes Skandinavienkreuz auf Rot=Dänemark;blau oben, gelb unten=Ukraine;blaues Kreuz auf Weiß=Finnland;rot-weiß-rot, waagerecht=Österreich`,
+`gelb-blau-rot, waagerecht (oben breites Gelb)=Kolumbien;grün-weiß-orange, senkrecht=Irland;schwarz-gelb-rot, senkrecht=Belgien;fünf gelbe Sterne auf Rot=China;ein gelber Stern auf Rot=Vietnam`,
+`Drache auf Gelb-Orange=Bhutan;roter Kreis auf Grün=Bangladesch;Angkor-Wat-Tempel=Kambodscha;Umriss der Insel mit Olivenzweigen=Zypern;gelbe Sonne mit Adler auf Hellblau=Kasachstan`);
+G("Jahreszahlen","In welchem Jahr war das: {}?",
+`Beginn des Ersten Weltkriegs=1914`,
+`Deutsche Wiedervereinigung=1990;Kolumbus erreicht Amerika=1492;Erstes iPhone=2007;Deutschland wird Weltmeister in Brasilien=2014`,
+`Beginn der Französischen Revolution=1789;Start von YouTube=2005;Gründung von Facebook=2004;Ermordung John F. Kennedys=1963;Brexit vollzogen=2020`,
+`Gründung des Deutschen Reichs=1871;Russische Oktoberrevolution=1917;Kaiserkrönung Karls des Großen=800;Beginn des Dreißigjährigen Kriegs=1618;Sputnik-Start=1957;Eröffnung des Eiffelturms=1889`);
+G("Fußball","Für welches Land spielt(e) {}?",
+`Lionel Messi=Argentinien;Cristiano Ronaldo=Portugal;Kylian Mbappé=Frankreich;Manuel Neuer=Deutschland;Neymar=Brasilien;Harry Kane=England`,
+`Robert Lewandowski=Polen;Erling Haaland=Norwegen;Luka Modrić=Kroatien;Mohamed Salah=Ägypten;Kevin De Bruyne=Belgien;Zlatan Ibrahimović=Schweden;Virgil van Dijk=Niederlande;Lamine Yamal=Spanien`,
+`Heung-min Son=Südkorea;Sadio Mané=Senegal;David Alaba=Österreich;Luis Suárez=Uruguay;Gianluigi Buffon=Italien;Alphonso Davies=Kanada;Hakan Çalhanoğlu=Türkei;Christian Eriksen=Dänemark;Granit Xhaka=Schweiz`,
+`Didier Drogba=Elfenbeinküste;Samuel Eto’o=Kamerun;Keylor Navas=Costa Rica;Edin Džeko=Bosnien und Herzegowina;Pierre-Emerick Aubameyang=Gabun;Jan Oblak=Slowenien;Khvicha Kvaratskhelia=Georgien;George Weah=Liberia;Riyad Mahrez=Algerien;Moisés Caicedo=Ecuador`);
+G("Autos","Welche Marke baut den {}?",
+`A4=Audi;Corsa=Opel;Model 3=Tesla`,`Fiesta=Ford;Octavia=Škoda;Clio=Renault;Panda=Fiat;Corolla=Toyota;Ibiza=Seat;Aventador=Lamborghini;Civic=Honda`,
+`Qashqai=Nissan;Duster=Dacia;Tucson=Hyundai;Sportage=Kia;MX-5=Mazda;208=Peugeot;Defender=Land Rover;Wrangler=Jeep;Phantom=Rolls-Royce`,`Veyron=Bugatti;Huayra=Pagani;Supra=Toyota;Giulia=Alfa Romeo;Swift=Suzuki;Impreza=Subaru;Levante=Maserati;Continental GT=Bentley;Camaro=Chevrolet;DB11=Aston Martin`);
+G("Superhelden","Wer steckt hinter {}?",
+`Superman=Clark Kent`,`Captain America=Steve Rogers;Black Widow=Natasha Romanoff;Wonder Woman=Diana Prince;Robin (der erste)=Dick Grayson`,
+`Flash=Barry Allen;Black Panther=T’Challa;Hawkeye=Clint Barton;Ant-Man=Scott Lang;Deadpool=Wade Wilson;Aquaman=Arthur Curry;Catwoman=Selina Kyle`,`Daredevil=Matt Murdock;Scarlet Witch=Wanda Maximoff;Green Lantern=Hal Jordan;Winter Soldier=Bucky Barnes;Falcon=Sam Wilson;Green Arrow=Oliver Queen;Captain Marvel=Carol Danvers;Venom=Eddie Brock;Punisher=Frank Castle`);
+G("Disney & Pixar","Aus welchem Disney- oder Pixar-Film kommt {}?",
+`Simba=Der König der Löwen;Sebastian die Krabbe=Arielle, die Meerjungfrau;Woody=Toy Story;Lightning McQueen=Cars;Dschinni=Aladdin;Balu=Das Dschungelbuch`,`Mike Glotzkowski=Die Monster AG;Hiro Hamada=Baymax – Riesiges Robowabohu;Judy Hopps=Zoomania;Sven das Rentier=Die Eiskönigin;Maui=Vaiana;Cruella de Vil=101 Dalmatiner;Dory=Findet Nemo;Stitch=Lilo & Stitch`,
+`Remy=Ratatouille;Miguel=Coco;Mushu=Mulan;Lumière=Die Schöne und das Biest;Flynn Rider=Rapunzel – Neu verföhnt;Kummer und Freude=Alles steht Kopf;Mirabel=Encanto;Carl Fredricksen=Oben;Grinsekatze=Alice im Wunderland`,`Meeko der Waschbär=Pocahontas;Flik=Das große Krabbeln;Bing Bong=Alles steht Kopf;Edna Mode=Die Unglaublichen;Kuzco=Ein Königreich für ein Lama;Joe Gardner=Soul;Hades und Megara=Hercules;Quasimodo=Der Glöckner von Notre Dame;Sir Hiss=Robin Hood;Vanellope=Ralph reichts`);
+G("Zeichentrick & Anime","Aus welcher Serie stammt {}?",
+`Son Goku=Dragon Ball;Homer=Die Simpsons;Ash Ketchum=Pokémon;Thaddäus=SpongeBob Schwammkopf;Bugs Bunny=Looney Tunes`,`Sasuke Uchiha=Naruto;Ruffy=One Piece;Usagi Tsukino=Sailor Moon;Peter Griffin=Family Guy;Timmy Turner=Cosmo & Wanda;Shaggy=Scooby-Doo;Bender=Futurama`,
+`Light Yagami=Death Note;Eren Jäger=Attack on Titan;Tanjiro Kamado=Demon Slayer;Eric Cartman=South Park;Finn und Jake=Adventure Time;Kogoro Mori=Detektiv Conan;Aang=Avatar – Der Herr der Elemente`,`Izuku Midoriya=My Hero Academia;Gon Freecss=Hunter × Hunter;Edward Elric=Fullmetal Alchemist;Ichigo Kurosaki=Bleach;Yuji Itadori=Jujutsu Kaisen;Saitama=One Punch Man;Dipper und Mabel=Willkommen in Gravity Falls;Anya Forger=Spy × Family;Spike Spiegel=Cowboy Bebop`);
+G("Mythologie","Wofür steht in der Mythologie {}?",
+`Zeus=Göttervater, Blitz & Himmel (griechisch);Poseidon=Meer (griechisch);Amor=Liebe (römisch);Thor=Donner (nordisch)`,`Hades=Unterwelt (griechisch);Aphrodite=Liebe & Schönheit (griechisch);Mars=Krieg (römisch);Ares=Krieg (griechisch);Neptun=Meer (römisch);Ra=Sonne (ägyptisch)`,
+`Athene=Weisheit & Kampfkunst (griechisch);Hermes=Götterbote, Reisende, Diebe (griechisch);Dionysos=Wein & Rausch (griechisch);Anubis=Totengott, Einbalsamierung (ägyptisch);Artemis=Jagd (griechisch);Odin=Göttervater, Weisheit (nordisch);Loki=List & Betrug (nordisch)`,`Hephaistos=Schmiedekunst & Feuer (griechisch);Demeter=Ernte & Fruchtbarkeit (griechisch);Hel=Totenreich (nordisch);Nike=Sieg (griechisch);Morpheus=Träume (griechisch);Thot=Weisheit & Schrift (ägyptisch);Janus=Anfang & Ende, Türen (römisch);Vulcanus=Feuer & Schmiede (römisch)`);
+G("Erfindungen","Wer gilt als Erfinder: {}?",
+``,`Motorflugzeug=Brüder Wright;Dieselmotor=Rudolf Diesel;Jeans mit Nieten=Levi Strauss & Jacob Davis;Blindenschrift=Louis Braille`,
+`Computer Z3=Konrad Zuse;Heißluftballon=Brüder Montgolfier;Teddybär (Deutschland)=Margarete Steiff / Richard Steiff;Entdeckung des Penicillins=Alexander Fleming;Kaffeefilter=Melitta Bentz;Impfung gegen Pocken=Edward Jenner`,`Batterie=Alessandro Volta;Zauberwürfel=Ernő Rubik;Geigerzähler=Hans Geiger;Kugelschreiber=László Bíró;Reißfestes Kevlar=Stephanie Kwolek;Laufrad=Karl von Drais;Tetris=Alexei Paschitnow;Quecksilberthermometer=Daniel Gabriel Fahrenheit;Currywurst (angeblich)=Herta Heuwer`);
+G("Kunst & Literatur","Welcher Künstler schuf „{}“?",
+`Das letzte Abendmahl=Leonardo da Vinci;Sonnenblumen=Vincent van Gogh`,`Die Decke der Sixtinischen Kapelle=Michelangelo;Der Kuss (goldenes Gemälde)=Gustav Klimt;Campbell’s Suppendosen=Andy Warhol`,
+`Guernica=Pablo Picasso;Seerosen=Claude Monet;Das Mädchen mit dem Perlenohrgehänge=Jan Vermeer;Die Nachtwache=Rembrandt;Feldhase=Albrecht Dürer;Girl with Balloon=Banksy`,`Die Geburt der Venus=Sandro Botticelli;Der Wanderer über dem Nebelmeer=Caspar David Friedrich;Der Denker=Auguste Rodin;Der arme Poet=Carl Spitzweg;Nighthawks=Edward Hopper;Der Garten der Lüste=Hieronymus Bosch;Die Schule von Athen=Raffael`);
+G("Englisch","Was heißt „{}“ auf Deutsch?",
+`butterfly=Schmetterling;kitchen=Küche;spoon=Löffel;Wednesday=Mittwoch;bridge=Brücke;cloud=Wolke`,`umbrella=Regenschirm;scissors=Schere;knee=Knie;neighbour=Nachbar;to borrow=(sich) ausleihen;strawberry=Erdbeere;thunder=Donner`,
+`squirrel=Eichhörnchen;hedgehog=Igel;gift=Geschenk;eventually=schließlich, irgendwann;pillow=Kopfkissen;to become=werden;sibling=Geschwisterteil;ladybird=Marienkäfer`,`thumb=Daumen;brave=mutig;chef=Koch;mortgage=Hypothek;lightning=Blitz;eyebrow=Augenbraue;self-conscious=gehemmt, unsicher;to procrastinate=(Aufgaben) aufschieben;owl=Eule;sensible=vernünftig`);
+G("Geografie","",
+`Längster Fluss Deutschlands (innerhalb des Landes)=Rhein;Größtes Land der Welt=Russland;Höchster Berg der Welt=Mount Everest`,`Welcher Fluss fließt durch London=Themse;Größte Wüste aus Sand und Stein (heiß)=Sahara;Auf welchem Kontinent liegt Peru=Südamerika;Größte Insel der Welt=Grönland;Welche Gebirgskette trennt Spanien und Frankreich=Pyrenäen`,
+`Höchster Berg Afrikas=Kilimandscharo;Welcher Fluss fließt durch Paris=Seine;Welcher Kanal verbindet Mittelmeer und Rotes Meer=Suezkanal;Welche Meerenge trennt Spanien und Marokko=Straße von Gibraltar`,`Welches Land hat die meisten Inseln=Schweden;Höchster Berg Nordamerikas=Denali;Welche zwei Länder teilen sich Hispaniola=Haiti und die Dominikanische Republik;Welches Land ist komplett von Südafrika umgeben=Lesotho;Trockenste Wüste außerhalb der Polargebiete=Atacama`);
+G("Geschichte","",
+`Wer waren die Herrscher im alten Ägypten=Pharaonen;Welches Volk baute das Kolosseum=Römer`,`Welche Mauer schützte China=Chinesische Mauer;Erste Bundeskanzlerin Deutschlands=Angela Merkel;Welcher Vulkan zerstörte Pompeji=Vesuv`,
+`Wer wurde „Sonnenkönig“ genannt=Ludwig XIV.;Welche Krankheit hieß „Schwarzer Tod“=Pest;Wer war der „Eiserne Kanzler“=Otto von Bismarck;Wer führte Indien gewaltfrei in die Unabhängigkeit=Mahatma Gandhi`,`Letzter Staatschef der Sowjetunion=Michail Gorbatschow;Wie hieß die erste deutsche Demokratie=Weimarer Republik;Wer umsegelte als Expeditionsleiter zuerst (fast) die Welt=Ferdinand Magellan;Wer überquerte mit Elefanten die Alpen=Hannibal`);
+G("Tierwelt","",
+`Wie heißt das Junge vom Pferd=Fohlen;Welches Tier macht Honig=Biene;Größte Raubkatze=Tiger`,`Wie heißt das männliche Schwein=Eber;Was frisst ein Koala=Eukalyptusblätter;Wie heißt das weibliche Reh=Ricke`,
+`Schnellster Vogel im Sturzflug=Wanderfalke;Wie heißt das Nest vom Eichhörnchen=Kobel;Wie viele Arme hat ein Oktopus=8;Größte Echse der Welt=Komodowaran`,`Wie nennt man eine Gruppe Wölfe=Rudel;Welches Tier schläft nur ca. 30 Min. bis 2 Std. am Tag und hat den längsten Hals=Giraffe;Welche Farbe hat Oktopusblut=Blau;Lautestes Landtier Südamerikas=Brüllaffe;Wie lange ist ein Elefant ca. trächtig=22 Monate`);
+G("Essen & Trinken","",
+`Woraus macht man Pommes=Kartoffeln;Welche Frucht hält angeblich den Doktor fern=Apfel;Woraus wird Käse gemacht=Milch`,`Hauptzutat von Hummus=Kichererbsen;Aus welchem Land kommt Paella=Spanien`,
+`Welcher Käse gehört in klassisches Tiramisu=Mascarpone;Welches Getreide ist in klassischem Risotto=Reis;Aus welchem Land kommt Ceviche=Peru`,`Welcher Stoff macht Chili scharf=Capsaicin;Aus welcher Milch wird Roquefort gemacht=Schafsmilch;Aus welcher Pflanze wird Tequila gemacht=Blaue Agave;Aus welchem Land kommt der Croissant-Vorläufer Kipferl=Österreich;Wie heißt die japanische fünfte Geschmacksrichtung=Umami`);
+G("Sport","",
+`In welcher Sportart gibt es einen Aufschlag und Satzball=Tennis (auch Volleyball);Welche Farbe hat die Medaille für Platz 2=Silber;Wie viele Spieler hat ein Basketballteam auf dem Feld=5`,`Wie oft finden Olympische Sommerspiele statt=Alle 4 Jahre;In welcher Sportart war Muhammad Ali Weltmeister=Boxen;Wie viele Löcher hat eine Golfrunde=18`,
+`Wie viele Spieler hat ein Handballteam auf dem Feld=7;Welcher Sprinter hält den Weltrekord mit 9,58 s=Usain Bolt;Welches Tennis-Turnier wird auf Rasen gespielt=Wimbledon`,`Höchste Punktzahl beim Bowling=300;Höchster Wurf mit 3 Darts=180;In welcher Stadt waren die Sommerspiele 1972=München;Wie viele Disziplinen hat ein Zehnkampf=10`);
+G("Musik","",
+`Welches Instrument spielt man mit Sticks=Schlagzeug;Wie heißt die Königin des Pop=Madonna`,`Wie viele Saiten hat eine Geige=4;Wer war Sänger von Queen=Freddie Mercury;Wie viele Beatles gab es=4`,
+`Was bedeutet „forte“=Laut;Wer komponierte „Für Elise“=Beethoven;Wer war der „King of Rock ’n’ Roll“=Elvis Presley`,`Wer komponierte „Die vier Jahreszeiten“=Antonio Vivaldi;Wer komponierte „Schwanensee“=Tschaikowski;Was bedeutet „a cappella“=Gesang ohne Instrumente;Wie viele Saiten hat ein normaler E-Bass=4;Was bedeutet „presto“=Sehr schnell`);
+G("Film & Serien","",
+`Wie heißt Harry Potters Eule=Hedwig;Welche Farbe haben die Schlümpfe=Blau;In welcher Stadt wohnen die Simpsons=Springfield`,`Wer spielt Jack Sparrow=Johnny Depp;Wie heißt der Zauberer in „Herr der Ringe“=Gandalf;Welche Schule besucht Harry Potter=Hogwarts`,
+`Wer führte Regie bei „Titanic“ und „Avatar“=James Cameron;Wer spielte Forrest Gump=Tom Hanks;Wie heißt das Café in „Friends“=Central Perk;Wie heißt der blaue Planet/Mond in „Avatar“=Pandora`,`Wer komponierte die Musik zu „Star Wars“=John Williams;Wer spielte den Joker in „The Dark Knight“=Heath Ledger;Wer führte Regie bei „Psycho“=Alfred Hitchcock;Wie viele Oscars gewann „Titanic“=11`);
+G("Wissenschaft","",
+`Bei wie viel Grad gefriert Wasser=0 °C;Wie viele Farben hat der Regenbogen klassisch=7`,`Welche Einheit hat elektrische Spannung=Volt;Wer entwickelte die Relativitätstheorie=Albert Einstein;Womit misst man Erdbebenstärke umgangssprachlich=Richterskala;Welches Gas nehmen Pflanzen auf=CO₂`,
+`Wie schnell ist Licht ca.=300.000 km/s;Welcher pH-Wert ist neutral=7;Welche Einheit hat die Kraft=Newton`,`Absoluter Nullpunkt=−273,15 °C;Wie heißt das leichteste Elementarteilchen in der Atomhülle=Elektron;Wer stellte das Periodensystem auf=Dmitri Mendelejew (und Lothar Meyer);Wer entdeckte die Radioaktivität=Henri Becquerel`);
+G("Marken & Logos","",
+`Welche Marke hat drei Streifen=Adidas;Welche Automarke hat vier Ringe=Audi;Welche App hat ein weißes Gespenst als Logo=Snapchat`,`Welche Marke hat einen Stern als Autologo=Mercedes-Benz;Welche Marke hat ein Krokodil=Lacoste;Welche Marke wirbt mit „Just do it“=Nike;Welche Kaffeekette hat eine Meerjungfrau=Starbucks`,
+`Welche Automarke hat einen springenden Stier=Lamborghini;Welche Marke wirbt mit „Ich liebe es“=McDonald’s;Welche Schokolade wirbt mit „Quadratisch. Praktisch. Gut.“=Ritter Sport;Welche Schokolade ist lila verpackt=Milka`,`Welche Marke hat einen Medusakopf=Versace;Welche Automarke hat einen Blitz im Kreis=Opel;Wie heißt der Nike-Haken=Swoosh;Was versteckt sich im FedEx-Logo=Ein Pfeil;Welches Tier zeigt das Peugeot-Logo=Löwe`);
+G("Gaming & Internet","",
+`Welche Farbe hat ein Creeper=Grün;Wie heißt die Spielwährung in Fortnite=V-Bucks;Wie heißt die Währung in Roblox=Robux`,`Welche Tiere greifen in Minecraft nachts als Untote an=Zombies (und Skelette);Wie heißt der Boss im Ende von Minecraft=Enderdrache;Wie heißt die Prinzessin bei Mario=Peach`,
+`Wofür steht NPC=Non-Player Character;Wie heißen die vier Pac-Man-Geister (einen nennen)=Blinky, Pinky, Inky, Clyde`,`Wofür steht NES=Nintendo Entertainment System;Welcher Schwede erfand Minecraft=Markus „Notch“ Persson`);
+G("Sprache & Wörter","",
+`Mehrzahl von „Maus“=Mäuse;Gegenteil von „laut“=Leise;Welche Wortart ist „laufen“=Verb`,`Anderes Wort für „Orange“ (Frucht)=Apfelsine;Welcher Artikel gehört zu „Mädchen“=Das;Vergangenheit von „ich gehe“ (Präteritum)=Ich ging;Was ist ein Synonym=Bedeutungsgleiches Wort`,
+`Welche Wortart ist „obwohl“=Konjunktion;Häufigster Buchstabe im Deutschen=E;Mehrzahl von „Atlas“=Atlanten (oder Atlasse)`,`Mehrzahl von „Kaktus“=Kakteen;Was ist eine Alliteration=Wörter mit gleichem Anfangslaut;Wie heißt die vierte Zeitform „ich war gegangen“=Plusquamperfekt;Aus welcher Sprache kommt „Kindergarten“ im Englischen=Deutsch;Wie viele Fälle hat Finnisch ca.=15`);
+G("Mathe & Zahlen","",
+`Wie viele Ecken hat ein Dreieck=3;Hälfte von 90=45;Wie viele Zentimeter hat ein Meter=100;Was ist ein Dutzend=12`,`Kleinste Primzahl=2`,
+`Wie viele Flächen hat ein Würfel=6;Nächste Primzahl nach 23=29`,`Pi auf 4 Nachkommastellen=3,1416 (3,1415…);5 Fakultät (5!)=120;Summe von 1 bis 100=5.050;Wie heißt die längste Seite im rechtwinkligen Dreieck=Hypotenuse;Nächste Fibonacci-Zahl nach 21=34`);
+G("Deutschland","",
+`Welches Tier ist auf dem deutschen Wappen=Adler`,`Hauptstadt von Hessen=Wiesbaden;Welcher Fluss fließt durch Hamburg=Elbe;Größter See Deutschlands=Bodensee`,
+`Hauptstadt von Niedersachsen=Hannover;Bundesland mit den meisten Einwohnern=Nordrhein-Westfalen;Wie viele Nachbarländer hat Deutschland=9;Hauptstadt von Brandenburg=Potsdam`,`Hauptstadt von Sachsen-Anhalt=Magdeburg;Frühere Hauptstadt der BRD=Bonn;In welcher Stadt sitzt das Bundesverfassungsgericht=Karlsruhe;Wer schrieb den Text der Nationalhymne=Hoffmann von Fallersleben`);
+G("Körper & Medizin","",
+`Normale Körpertemperatur ca.=37 °C`,`Mit welchem Organ atmen wir=Lunge;Welcher Zahn kommt oft erst mit ca. 18=Weisheitszahn`,
+`Wie viele Rippenpaare hat der Mensch=12;Welches Organ produziert Insulin=Bauchspeicheldrüse`,`Wie viele Halswirbel hat der Mensch=7;Wie viele Chromosomen hat eine Körperzelle=46;Fachbegriff für Bluthochdruck=Hypertonie`);
+G("Weltraum","",
+`Wer war der erste Mensch auf dem Mond=Neil Armstrong`,`Wie heißt unsere Galaxie=Milchstraße`,
+`Erster Mensch im All=Juri Gagarin;Wie lange braucht Sonnenlicht zur Erde ca.=8 Minuten`,`Erste Frau im All=Walentina Tereschkowa;Größter Mond im Sonnensystem=Ganymed;Nächster Stern nach der Sonne=Proxima Centauri;Wie heißen die zwei Marsmonde=Phobos und Deimos;Erstes Tier im Erdorbit=Hündin Laika`);
+G("Schätzfragen","",
+`Wie viele Minuten hat ein Tag=1.440;Wie viele Wochen hat ein Jahr=52;Wie viele Karten hat ein Skatblatt=32;Wie viele Zentimeter hat ein Lineal für die Federtasche meist=15 cm`,`Wie hoch ist der Kölner Dom ca.=157 m;Wie schwer ist ein afrikanischer Elefantenbulle ca.=ca. 6 Tonnen;Wie viele Felder hat ein Schachbrett=64;Wie weit ist München von Berlin (Luftlinie) ca.=ca. 500 km`,
+`Wie hoch ist die Zugspitze=2.962 m;Wie viele Knochen hat ein Erwachsener ca.=206;Wie viele Sekunden hat eine Stunde=3.600`,`Erdumfang am Äquator ca.=ca. 40.075 km;Wie weit ist der Mond entfernt ca.=ca. 384.400 km;Wie viele Sekunden hat ein Tag=86.400;Wie alt ist die Erde ca.=ca. 4,5 Milliarden Jahre`);
+G("Social Media","",
+`Welche App hat eine Musiknote als Logo=TikTok;Welches Zeichen steht vor Hashtags=#;Welche Plattform hat Kurzvideos namens „Shorts“=YouTube;Welche App hat ein grünes Telefon-Logo=WhatsApp`,`Wie hieß X früher=Twitter;Was bedeutet DM=Direct Message (Direktnachricht);Wie heißen Snapchats Tages-Serien mit Freunden=Flammen (Streaks)`,
+`Bürgerlicher Vorname von MrBeast=Jimmy (Donaldson);Welche Plattform ist für Livestreams bekannt und lila=Twitch`,`Wie hieß TikTok vorher im Westen=Musical.ly;Wer kaufte Twitter 2022=Elon Musk;Welches Berufsnetzwerk gehört Microsoft=LinkedIn`);
+G("Natur & Pflanzen","",
+`Welche stachelige Pflanze wächst in der Wüste=Kaktus;Wie heißt die Frucht der Eiche=Eichel;In welcher Jahreszeit fallen die Blätter=Herbst`,`Welcher Baum hat weiße Rinde=Birke;Welche Blume wird zur Pusteblume=Löwenzahn;Welcher Nadelbaum verliert im Winter seine Nadeln=Lärche;Wie bestimmt man das Alter eines gefällten Baums=Jahresringe zählen`,
+`Größte Baumart nach Volumen=Riesenmammutbaum;Bekannte fleischfressende Pflanze mit Klappfalle=Venusfliegenfalle;Wie nennt man Pflanzen, die mehrere Jahre leben=Mehrjährig (Stauden/Gehölze)`,`Giftiger Pilz, dem Champignon ähnlich=Knollenblätterpilz;Wie heißt der Vorgang, bei dem Pflanzen Zucker aus Licht machen=Photosynthese;Was entsteht aus Baumharz über Jahrmillionen=Bernstein;Größter Regenwald=Amazonas-Regenwald;Wie heißt das Gestein aus Lava, das schwimmt=Bimsstein`);
+G("Feste & Feiertage","",
+`Was versteckt der Osterhase=Eier;An welchem Tag kommt der Nikolaus=6. Dezember`,`Wie viele Kerzen hat ein Adventskranz=4`,
+`Welches Fest beendet den Ramadan=Zuckerfest (Eid al-Fitr);Wie viele Tage nach Ostersonntag ist Christi Himmelfahrt (39 oder 49)=39;Wann ist der US-Unabhängigkeitstag=4. Juli;Wann ist St. Patrick’s Day=17. März`,`Was feiert man am 6. Januar=Heilige Drei Könige;Wann ist Reformationstag=31. Oktober`);
+G("Technik & Computer","",
+`Womit bewegt man den Cursor=Maus;Wie heißt der Browser von Google=Chrome;Welche Firma macht Windows=Microsoft`,`Tastenkürzel zum Kopieren (Windows)=Strg + C;Wofür steht „CPU“ auf Deutsch=Prozessor`,
+`Wer gründete Microsoft mit Paul Allen=Bill Gates;Welches Tier ist das Linux-Maskottchen=Pinguin (Tux);Wie heißt das Zahlensystem aus 0 und 1=Binärsystem;Was macht eine Firewall=Schützt vor unerlaubten Netzwerkzugriffen`,`Welche Sprache gestaltet Webseiten (Farben, Layout)=CSS;Dezimalwert von binär 1010=10;Standard-Port von HTTPS=443;Benannt nach einer Comedygruppe: welche Programmiersprache=Python`);
+G("Rätsel & Logik","",
+`Was hat Zähne, kann aber nicht beißen=Kamm;Was wird nasser, je mehr es trocknet=Handtuch;Was hat Beine, kann aber nicht laufen=Tisch / Stuhl;Was geht hoch, kommt aber nie runter=Dein Alter`,`Welche Zahl folgt: 2, 4, 8, 16=32;Was hat einen Hals, aber keinen Kopf=Flasche;Je mehr man wegnimmt, desto größer wird es=Loch`,
+`Welche Zahl folgt: 1, 4, 9, 16=25;Zwei Väter und zwei Söhne essen je ein Ei, insgesamt drei Eier. Wie=Großvater, Vater, Sohn;Was hat Städte, aber keine Häuser=Landkarte;Wie viele Monate haben 28 Tage=Alle 12`,``);
+G("Meer & Ozeane","",
+`Welches Meerestier hat acht Arme=Oktopus;Welches Meer liegt an Rügen=Ostsee;Womit atmen Fische=Kiemen;Wie heißt das Auf und Ab des Meeres=Ebbe und Flut (Gezeiten)`,`Was verursacht hauptsächlich Ebbe und Flut=Der Mond;Welcher Ozean liegt zwischen Europa und Amerika=Atlantik;Wie heißt eine riesige Welle nach einem Seebeben=Tsunami;Welches Seetier läuft seitwärts=Krabbe`,
+`Welcher Ozean liegt östlich von Afrika=Indischer Ozean;Bei welchem Tier trägt das Männchen die Jungen aus=Seepferdchen;Wie viele Arme hat ein Seestern meist=5;Welcher Fisch bläst sich bei Gefahr auf=Kugelfisch`,`Durchschnittlicher Salzgehalt des Meeres=ca. 3,5 %;Größter Zahnwal=Pottwal;Welches Meer grenzt an Bulgarien=Schwarzes Meer;Wie heißt der „Einhornwal“=Narwal`);
 const IC={x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',lock:'<svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'};
 const COLORS=['#ff3b4f','#2f80ff','#1fd07a','#ffc21a','#b05cff','#ff7a1a'];
 const VALS=[100,200,300,500];
@@ -391,4 +593,4 @@ $('#adminBody').addEventListener('click',e=>{const b=e.target.closest('button');
 renderSetup();
 </script>
 </body>
-</html>
+</html> 
