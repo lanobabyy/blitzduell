@@ -38,7 +38,21 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 .sacts{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
 /* Board */
 #game{display:flex;flex-direction:column;gap:16px}
-#board{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:10px;flex:1}
+#board{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:10px;flex:1}
+#board .cat{hyphens:auto;overflow-wrap:anywhere;min-width:0}
+#board.wide .cat{font-size:clamp(8px,calc(9vw/var(--cols)),14px);padding:8px 3px;letter-spacing:0}
+#board.tall{gap:7px}
+#board.tall .cat{min-height:46px}
+#board.tall .cell{min-height:clamp(30px,calc((100vh - 420px)/var(--rows) - 7px),76px);font-size:clamp(20px,2.4vw,34px);border-radius:9px}
+#board.tall .cell small{top:3px;font-size:8px}
+.size{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#0d1830cc;font-weight:700}
+.size .st{display:flex;align-items:center;gap:10px}
+.size .st b{min-width:26px;text-align:center;font:400 28px/1 'Bebas Neue',Impact}
+.size .mini{min-width:42px;min-height:42px;font-size:18px}
+.size .mini:disabled{opacity:.35}
+.size .auto{font-size:13px}
+.size .auto.on{background:#2f80ff;border-color:#6aa6ff}
+.size p{flex-basis:100%;margin:0;color:var(--mut);font-size:13px;font-weight:400}
 .cat{background:linear-gradient(180deg,#d9203f,#8a0e25);border-radius:12px;padding:10px 8px;min-height:66px;display:grid;place-items:center;text-align:center;font-weight:900;font-size:clamp(11px,1.25vw,16px);text-transform:uppercase;letter-spacing:.5px;line-height:1.15;box-shadow:0 0 18px #ff3b4f50,inset 0 1px 0 #ffffff40;animation:drop .5s backwards}
 @keyframes drop{from{opacity:0;transform:translateY(-20px)}}
 .cell{position:relative;min-height:76px;border:1px solid #2f80ff80;border-radius:12px;background:linear-gradient(180deg,#1d4e9e,#0e2a5f);font:400 clamp(28px,3.6vw,48px)/1 'Bebas Neue',Impact;font-style:italic;letter-spacing:2px;text-shadow:0 2px 0 #0009;box-shadow:inset 0 1px 0 #ffffff30,0 4px 0 #061634;transition:transform .15s,box-shadow .2s;animation:pop .5s backwards cubic-bezier(.2,1.5,.4,1)}
@@ -119,7 +133,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--blue)}
 #confetti i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{top:110%;transform:translateX(80px) rotate(900deg)}}
 footer{text-align:center;color:#4f6290;font-size:12px;padding:8px 20px 14px}
-@media (max-width:700px){.logo{font-size:34px}#turn{padding:8px 12px;font-size:12px}.trow{grid-template-columns:40px 1fr 40px}.trow .tp{grid-column:2/3}}
+@media (max-width:700px){#board.wide{grid-template-columns:repeat(var(--cols),minmax(74px,1fr));overflow-x:auto;padding-bottom:6px}.logo{font-size:34px}#turn{padding:8px 12px;font-size:12px}.trow{grid-template-columns:40px 1fr 40px}.trow .tp{grid-column:2/3}}
 </style>
 </head>
 <body>
@@ -137,6 +151,7 @@ footer{text-align:center;color:#4f6290;font-size:12px;padding:8px 20px 14px}
     <h1>Teams aufstellen</h1>
     <p class="sub">Namen eintragen, Spieler hinzufügen, Farbe antippen zum Wechseln. Bis zu 6 Teams.</p>
     <div id="teamList"></div>
+    <div id="size" class="size"></div>
     <div class="sacts">
       <button class="btn" id="addTeam"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Team hinzufügen</button>
       <button class="btn pri big" id="start" style="margin-left:auto"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Spiel starten</button>
@@ -568,7 +583,10 @@ const VALS=[100,200,300,500];
 const $=s=>document.querySelector(s);
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 let S=ls('bd_state',null);
-let cfg=Object.assign({time:10,penalty:false,cats:6,sound:true},ls('bd_cfg',{}));
+let cfg=Object.assign({time:10,penalty:false,cats:6,per:1,sound:true},ls('bd_cfg',{}));
+if(cfg.auto===undefined)cfg.auto=cfg.cats===6;
+const MAXC=12,MAXP=4,AUTO={4:[7,2],5:[8,2],6:[9,2]}; // Boardgröße je Teamanzahl: [Kategorien, Fragen pro Punktzahl]
+const lim=(v,a,b,d)=>Math.min(b,Math.max(a,Math.round(+v)||d));
 let used=new Set(ls('bd_used',[]));
 let setupTeams=[{name:'Team Rot',players:'',color:COLORS[0]},{name:'Team Blau',players:'',color:COLORS[1]}];
 let cur=null,raf=0,bumped=-1,unlocked=false,ac;
@@ -576,15 +594,23 @@ const save=()=>{localStorage.setItem('bd_state',JSON.stringify(S));localStorage.
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function pick(cat,t){const pool=Q[cat][t];let free=pool.filter(x=>!used.has(x));if(!free.length){pool.forEach(x=>used.delete(x));free=pool.slice()}const s=free[Math.random()*free.length|0];used.add(s);const[q,a]=s.split('|');return{q,a}}
-function newBoard(){return shuffle(Object.keys(Q)).slice(0,cfg.cats).map(c=>({cat:c,cells:VALS.map((v,t)=>({v,...pick(c,t),st:null}))}))}
+function pick(cat,t,ex=[]){const pool=Q[cat][t];let free=pool.filter(x=>!used.has(x)&&!ex.includes(x));if(!free.length){pool.forEach(x=>used.delete(x));free=pool.filter(x=>!ex.includes(x))}const s=free[Math.random()*free.length|0];used.add(s);ex.push(s);const[q,a]=s.split('|');return{q,a}}
+function newBoard(){return shuffle(Object.keys(Q)).slice(0,cfg.cats).map(c=>({cat:c,cells:VALS.flatMap((v,t)=>{const ex=[];return Array.from({length:cfg.per},()=>({v,...pick(c,t,ex),st:null}))})}))}
 
 /* Setup */
 function renderSetup(){
   $('#teamList').innerHTML=setupTeams.map((t,i)=>`<div class="trow" style="--c:${t.color};animation-delay:${i*50}ms"><button class="swatch" data-i="${i}" aria-label="Farbe"></button><input class="tn" data-i="${i}" value="${esc(t.name)}" placeholder="Teamname"><input class="tp" data-i="${i}" value="${esc(t.players)}" placeholder="Spieler, mit Komma getrennt">${setupTeams.length>2?`<button class="ibtn rm" data-i="${i}" aria-label="Entfernen">${IC.x}</button>`:'<span></span>'}</div>`).join('');
   $('#addTeam').classList.toggle('hidden',setupTeams.length>=6);
-  $('#resume').classList.toggle('hidden',!S);
+  $('#resume').classList.toggle('hidden',!S);renderSize();
 }
+function renderSize(){
+  const n=setupTeams.length;if(cfg.auto)[cfg.cats,cfg.per]=AUTO[n]||[6,1];
+  const sum=cfg.cats*cfg.per*VALS.length,lo=Math.floor(sum/n),st=(k,l,min,max)=>`<div class="st">${l}<button class="mini" data-k="${k}" data-s="-1" aria-label="${l} weniger"${cfg[k]<=min?' disabled':''}>−</button><b>${cfg[k]}</b><button class="mini" data-k="${k}" data-s="1" aria-label="${l} mehr"${cfg[k]>=max?' disabled':''}>+</button></div>`;
+  $('#size').innerHTML=st('cats','Kategorien',3,MAXC)+st('per','Fragen pro Punktzahl',1,MAXP)+`<button class="mini auto${cfg.auto?' on':''}" data-auto="1" aria-pressed="${cfg.auto}">Automatisch</button><p>${sum} Fragen auf dem Board · ${sum%n?lo+'–'+(lo+1):lo} pro Team${cfg.auto?' · passt sich an die Teamanzahl an':''}</p>`;
+}
+$('#size').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.auto)cfg.auto=!cfg.auto;else{cfg.auto=false;const k=b.dataset.k;cfg[k]=k==='cats'?lim(cfg.cats+ +b.dataset.s,3,MAXC,6):lim(cfg.per+ +b.dataset.s,1,MAXP,1)}
+  save();renderSize()});
 $('#teamList').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(t.classList.contains('tn'))setupTeams[i].name=t.value;if(t.classList.contains('tp'))setupTeams[i].players=t.value});
 $('#teamList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
   if(b.classList.contains('swatch')){const taken=setupTeams.map(t=>t.color);let k=COLORS.indexOf(setupTeams[i].color);do k=(k+1)%COLORS.length;while(taken.includes(COLORS[k])&&taken.length<COLORS.length);setupTeams[i].color=COLORS[k]}
@@ -597,10 +623,10 @@ function showGame(){$('#setup').classList.add('hidden');$('#game').classList.rem
 
 /* Board */
 function render(){
-  const b=$('#board'),n=S.board.length;b.style.setProperty('--cols',n);
+  const b=$('#board'),n=S.board.length,rows=S.board[0].cells.length,dl=Math.min(22,700/(n*rows));b.style.setProperty('--cols',n);b.style.setProperty('--rows',rows);b.classList.toggle('wide',n>7);b.classList.toggle('tall',rows>4);
   let h=S.board.map((c,i)=>`<div class="cat" style="animation-delay:${i*60}ms">${esc(c.cat)}</div>`).join('');
-  for(let r=0;r<4;r++)h+=S.board.map((c,ci)=>{const x=c.cells[r],tm=typeof x.st==='number'?S.teams[x.st]:null;
-    return `<button class="cell${x.st==='w'?' wrong':''}${tm?' won':''}" data-c="${ci}" data-r="${r}" style="animation-delay:${(r*n+ci)*22}ms;${tm?'--c:'+tm.color:''}"${x.st!==null?' disabled':''}>${tm?`<small>${esc(tm.name)}</small>`:''}${x.v}</button>`}).join('');
+  for(let r=0;r<rows;r++)h+=S.board.map((c,ci)=>{const x=c.cells[r],tm=typeof x.st==='number'?S.teams[x.st]:null;
+    return `<button class="cell${x.st==='w'?' wrong':''}${tm?' won':''}" data-c="${ci}" data-r="${r}" style="animation-delay:${(r*n+ci)*dl|0}ms;${tm?'--c:'+tm.color:''}"${x.st!==null?' disabled':''}>${tm?`<small>${esc(tm.name)}</small>`:''}${x.v}</button>`}).join('');
   b.innerHTML=h;renderTeams();
 }
 function renderTeams(){
@@ -668,7 +694,8 @@ function renderAdmin(){
   }
   a.innerHTML=`<h4>Einstellungen</h4>
   <label class="row">Countdown in Sekunden<input type="number" id="aTime" min="3" max="120" value="${cfg.time}"></label>
-  <label class="row">Kategorien pro Board (3–8, gilt ab neuem Board)<input type="number" id="aCats" min="3" max="8" value="${cfg.cats}"></label>
+  <label class="row">Kategorien pro Board (3–${MAXC}, gilt ab neuem Board)<input type="number" id="aCats" min="3" max="${MAXC}" value="${cfg.cats}"></label>
+  <label class="row">Fragen pro Punktzahl (1–${MAXP}, gilt ab neuem Board)<input type="number" id="aPer" min="1" max="${MAXP}" value="${cfg.per}"></label>
   <label class="row">Minuspunkte bei falscher Antwort<input type="checkbox" id="aPen"${cfg.penalty?' checked':''}></label>
   <label class="row">Sound<input type="checkbox" id="aSnd"${cfg.sound?' checked':''}></label>
   ${S?`<h4>Teams, Punkte &amp; Zug</h4>${S.teams.map((t,i)=>`<div class="row" style="--c:${t.color}"><span class="dot"></span><input class="aName" data-i="${i}" value="${esc(t.name)}"><button class="mini" data-d="-100" data-i="${i}">−100</button><input type="number" class="aScore" data-i="${i}" value="${t.score}"><button class="mini" data-d="100" data-i="${i}">+100</button><button class="mini${i===S.turn?' on':''}" data-t="${i}">Am Zug</button></div>`).join('')}`:''}
@@ -678,12 +705,13 @@ function renderAdmin(){
 }
 $('#adminBody').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i;
   if(t.id==='aTime')cfg.time=Math.min(120,Math.max(3,+t.value||10));
-  if(t.id==='aCats')cfg.cats=Math.min(8,Math.max(3,+t.value||6));
+  if(t.id==='aCats'){cfg.auto=false;t.value=cfg.cats=lim(t.value,3,MAXC,6)}
+  if(t.id==='aPer'){cfg.auto=false;t.value=cfg.per=lim(t.value,1,MAXP,1)}
   if(t.id==='aPen')cfg.penalty=t.checked;
   if(t.id==='aSnd')cfg.sound=t.checked;
   if(t.classList.contains('aName'))S.teams[i].name=t.value.trim()||'Team';
   if(t.classList.contains('aScore'))S.teams[i].score=+t.value||0;
-  save();if(S&&!$('#game').classList.contains('hidden'))render();
+  save();renderSize();if(S&&!$('#game').classList.contains('hidden'))render();
 });
 $('#adminBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.type==='submit')return;const i=+b.dataset.i;
   if(b.dataset.d){S.teams[i].score+=+b.dataset.d;bumped=i}
