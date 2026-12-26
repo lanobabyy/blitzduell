@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Game Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#060b16;color:#e9f0ff;font:500 16px/1.4 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(50% 45% at 15% 10%,#ff3b4f26,transparent 70%),radial-gradient(50% 45% at 85% 10%,#ffc21a1f,transparent 70%),radial-gradient(60% 50% at 50% 100%,#2f80ff22,transparent 70%)}
+#bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(#000,transparent 75%);mask-image:radial-gradient(#000,transparent 75%)}
+main{flex:1;display:grid;place-items:center;padding:30px 22px}
+.wrap{width:min(1040px,100%);text-align:center}
+.kick{display:inline-block;padding:6px 14px;border-radius:30px;border:1px solid #ffffff1f;color:#7f93bd;font-weight:900;font-size:12px;letter-spacing:2px;text-transform:uppercase;animation:up .6s backwards}
+h1{font:400 clamp(64px,11vw,132px)/.9 'Bebas Neue',Impact,sans-serif;font-style:italic;letter-spacing:2px;margin:14px 0 8px;text-shadow:0 4px 0 #000;animation:up .6s .08s backwards}
+h1 span{background:linear-gradient(90deg,#ff3b4f,#ffc21a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#7f93bd;margin-bottom:38px;animation:up .6s .16s backwards}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;text-align:left}
+.g{--c:#2f80ff;position:relative;display:block;color:inherit;text-decoration:none;border-radius:24px;padding:26px;min-height:300px;overflow:hidden;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#0c1630),#090f1f 70%);box-shadow:0 20px 50px #0008;transition:transform .25s cubic-bezier(.2,1.3,.4,1),box-shadow .25s;animation:up .6s backwards}
+.g:nth-child(1){animation-delay:.25s}.g:nth-child(2){animation-delay:.35s}.g:nth-child(3){animation-delay:.45s}.g:nth-child(4){animation-delay:.55s}.g:nth-child(5){animation-delay:.65s}
+.g:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 26px 60px #000a,0 0 40px color-mix(in srgb,var(--c) 40%,transparent)}
+.g:active{transform:scale(.98)}
+.g::before{content:"";position:absolute;width:260px;height:260px;right:-80px;top:-80px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--c) 55%,transparent),transparent 70%);opacity:.6}
+.ic{width:66px;height:66px;border-radius:18px;display:grid;place-items:center;background:var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 70%,transparent);margin-bottom:22px;position:relative}
+.ic svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.g h2{font:400 44px/1 'Bebas Neue',Impact;font-style:italic;letter-spacing:1px;position:relative}
+.g p{color:#9fb0d4;margin:8px 0 18px;position:relative}
+.tags{display:flex;flex-wrap:wrap;gap:6px;position:relative}
+.tags span{padding:5px 11px;border-radius:20px;background:#ffffff12;font-size:12px;font-weight:700}
+.go{position:absolute;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;transition:.25s}
+.go svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.g:hover .go{background:var(--c);transform:translateX(4px)}
+.soon{--c:#4f6290;border-style:dashed;opacity:.55;pointer-events:none}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+footer{text-align:center;color:#4f6290;font-size:12px;padding:8px 20px 14px}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<main><div class="wrap">
+  <span class="kick">Spieleabend</span>
+  <h1>Game <span>Hub</span></h1>
+  <p class="sub">Such dir aus, was heute gezockt wird.</p>
+  <div class="grid">
+    <a class="g" href="quiz.html" style="--c:#2f80ff">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M13.5 2 4 14h7l-1.5 8L20 10h-7z"/></svg></div>
+      <h2>Blitz Duell</h2>
+      <p>Team-Quiz mit Countdown, Punkten und Admin-Steuerung.</p>
+      <div class="tags"><span>2–6 Teams</span><span>34 Kategorien</span><span>544 Fragen</span></div>
+      <span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="g" href="casino.html" style="--c:#e0a800">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></div>
+      <h2>Blitz Casino</h2>
+      <p>7 Casino-Spiele mit Spielgeld-Chips. Kein echtes Geld.</p>
+      <div class="tags"><span>Slots</span><span>Blackjack</span><span>Roulette</span><span>Mines</span><span>Crash</span><span>Würfel</span><span>Münzwurf</span></div>
+      <span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <!-- <a class="g" href="sports.html#bb" style="--c:#ff7a1a">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/></svg></div>
+      <h2>Basketball</h2>
+      <p>Wische, wirf, triff. Swish gibt Bonus, der Korb fängt an zu wandern.</p>
+      <div class="tags"><span>45 Sekunden</span><span>Highscore</span></div>
+      <span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="g" href="sports.html#fb" style="--c:#1fd07a">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg></div>
+      <h2>Elfmeter</h2>
+      <p>10 Schüsse gegen einen Keeper, der mit jedem Tor besser wird.</p>
+      <div class="tags"><span>Swipe-Schuss</span><span>Rekord</span></div>
+      <span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="g" href="sports.html#mm" style="--c:#ff3b4f">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M7 11V7a2 2 0 0 1 4 0v4M11 9V6a2 2 0 0 1 4 0v5M15 10a2 2 0 0 1 4 0v3a7 7 0 0 1-7 7h-1a6 6 0 0 1-6-6v-2a2 2 0 0 1 2-2h4"/></svg></div>
+      <h2>MMA Fight</h2>
+      <p>Jab, Kick, Block gegen die CPU. Jeder Sieg macht den Gegner härter.</p>
+      <div class="tags"><span>K.O.-System</span><span>Siegesserie</span></div>
+      <span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a> -->
+  </div>
+</div></main>
+<footer>Privates Hobby-Projekt · nicht kommerziell · nur für Spieleabende unter Freunden · keine Datenerhebung, alles bleibt lokal im Browser</footer>
+</body>
+</html>
