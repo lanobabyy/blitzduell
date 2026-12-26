@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Blitz Casino</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060b16;--line:#1f3a6b;--txt:#e9f0ff;--mut:#7f93bd;--gold:#ffc21a;--green:#1fd07a;--red:#ff3b4f;--blue:#2f80ff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font:500 16px/1.4 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{opacity:.45;cursor:default}
+input{-webkit-user-select:text;user-select:text;background:#0b1530;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 12px;font:700 16px Inter,sans-serif;outline:none;width:100%}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffc21a33}
+#bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(55% 45% at 10% 0%,#ffc21a1c,transparent 70%),radial-gradient(55% 45% at 90% 0%,#1fd07a1a,transparent 70%)}
+#bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%)}
+.hidden{display:none!important}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px}
+.ibtn{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#0d1830cc;color:var(--mut);display:grid;place-items:center;transition:.2s}
+.ibtn:hover{color:#fff;border-color:var(--gold)}
+.logo{font:400 42px/1 'Bebas Neue',Impact,sans-serif;font-style:italic;letter-spacing:2px;display:flex;align-items:center;text-shadow:0 3px 0 #000}
+.logo svg{width:36px;height:36px;fill:var(--gold);filter:drop-shadow(0 0 10px #ffc21aaa)}
+.balp{margin-left:auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:40px;background:linear-gradient(90deg,#3a2a00,#0d1830);border:1px solid #ffc21a88;box-shadow:0 0 24px #ffc21a33}
+.chip{width:26px;height:26px;border-radius:50%;background:repeating-conic-gradient(var(--gold) 0 30deg,#b88a00 30deg 60deg);border:3px solid #fff3;box-shadow:inset 0 0 0 4px #0003}
+#bal{font:400 30px/1 'Bebas Neue',Impact;letter-spacing:1px;min-width:70px}
+#refill{padding:8px 14px;border-radius:30px;background:var(--gold);color:#1a1200;font-weight:900;font-size:13px}
+nav{display:flex;gap:8px;padding:0 22px;overflow-x:auto;scrollbar-width:none}
+nav button{display:flex;align-items:center;gap:8px;padding:11px 16px;border-radius:14px;border:1px solid var(--line);background:#0c1630;color:var(--mut);font-weight:700;white-space:nowrap;transition:.2s}
+nav button.on{color:#1a1200;background:linear-gradient(180deg,#ffd54a,#e0a800);border-color:#ffe17a;box-shadow:0 0 20px #ffc21a55}
+.betbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 22px 0;padding:12px 14px;border-radius:16px;background:#0c1630;border:1px solid var(--line)}
+.betbar label{font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}
+.betbar input{width:120px;text-align:center}
+.mini{padding:9px 12px;border-radius:10px;background:#14254a;border:1px solid var(--line);font-weight:700;font-size:14px}
+.mini.chipb{background:radial-gradient(circle,#2a1f00,#14254a)}
+.mini.on{background:var(--gold);color:#1a1200}
+main{flex:1;padding:16px 22px}
+.game{border-radius:24px;padding:26px;background:linear-gradient(180deg,#0f1d3a,#0a1328);border:1px solid var(--line);box-shadow:0 20px 60px #0008;animation:rise .4s cubic-bezier(.2,1.3,.4,1);display:flex;flex-direction:column;align-items:center;gap:20px;min-height:460px}
+.felt{background:radial-gradient(80% 70% at 50% 30%,#178a52,#0b4a2c 70%,#073520);border-color:#2a9d63}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+h2{font:400 38px/1 'Bebas Neue',Impact;font-style:italic;letter-spacing:1px;align-self:flex-start}
+.hint{color:var(--mut);font-size:14px;text-align:center}
+.felt .hint{color:#bfe8d0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;border-radius:14px;font-weight:900;font-size:17px;background:#14254a;border:1px solid var(--line);transition:.15s}
+.btn:not(:disabled):active{transform:scale(.96)}
+.btn.gold{background:linear-gradient(180deg,#ffd54a,#e0a800);color:#1a1200;border-color:#ffe17a;box-shadow:0 6px 0 #8a6500,0 0 24px #ffc21a44}
+.btn.gold:not(:disabled):active{box-shadow:0 2px 0 #8a6500;transform:translateY(4px)}
+.btn.grn{background:linear-gradient(180deg,#1fd07a,#10985a);border-color:#5cf0a6}
+.btn.red{background:linear-gradient(180deg,#ff3b4f,#b8142c);border-color:#ff7d8b}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.shake{animation:shake .3s 2}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#toast{position:fixed;left:50%;top:20px;transform:translate(-50%,-140%);z-index:90;padding:14px 26px;border-radius:40px;font-weight:900;font-size:18px;transition:transform .35s cubic-bezier(.2,1.4,.4,1);box-shadow:0 10px 40px #000a;white-space:nowrap}
+#toast.show{transform:translate(-50%,0)}
+#toast.win{background:linear-gradient(90deg,#1fd07a,#10985a)}
+#toast.lose{background:linear-gradient(90deg,#ff3b4f,#b8142c)}
+#toast.push{background:#14254a;border:1px solid var(--line)}
+/* Slots */
+.slot{padding:18px;border-radius:26px;background:linear-gradient(180deg,#5a0f1c,#2a0610);border:3px solid var(--gold);box-shadow:0 0 40px #ffc21a44,inset 0 0 30px #000a}
+.reels{display:flex;gap:12px}
+.reel{width:clamp(90px,18vw,140px);height:clamp(110px,22vw,170px);border-radius:16px;background:linear-gradient(180deg,#cfd6e6,#fff 30%,#fff 70%,#cfd6e6);display:grid;place-items:center;font-size:clamp(54px,10vw,88px);box-shadow:inset 0 6px 14px #0006,inset 0 -6px 14px #0006;overflow:hidden}
+.reel.spin>*{animation:blur .07s infinite}
+@keyframes blur{50%{transform:translateY(12px);filter:blur(2px)}}
+.reel.stop>*{animation:land .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes land{from{transform:translateY(-40px)}}
+.reel.hit{box-shadow:inset 0 0 0 4px var(--gold),0 0 30px var(--gold)}
+.seven{font:400 1.1em/1 'Bebas Neue',Impact;color:#e0102e;font-style:italic;text-shadow:0 3px 0 #7a0010}
+.pay{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;width:min(720px,100%)}
+.pay div{padding:8px 10px;border-radius:12px;background:#ffffff0c;display:flex;justify-content:space-between;align-items:center;font-weight:900}
+.pay b{color:var(--gold)}
+/* Cards */
+.hand{display:flex;gap:10px;min-height:112px;flex-wrap:wrap;justify-content:center}
+.pc{width:76px;height:108px;border-radius:10px;background:#fff;color:#14161c;position:relative;display:grid;place-items:center;box-shadow:0 8px 18px #0008}
+.pc.new{animation:deal .45s cubic-bezier(.2,1.3,.4,1) backwards}
+@keyframes deal{from{opacity:0;transform:translate(80px,-60px) rotate(20deg)}}
+.pc span{position:absolute;top:5px;left:8px;font:900 17px Inter}
+.pc .br{top:auto;left:auto;bottom:5px;right:8px;transform:rotate(180deg)}
+.pc i{font-style:normal;font-size:38px}
+.pc.red{color:#d81b3c}
+.pc.back{background:repeating-linear-gradient(45deg,#c8243a 0 7px,#9c1729 7px 14px);border:5px solid #fff}
+.lbl{font-weight:900;text-transform:uppercase;letter-spacing:1px;font-size:13px;color:#d6f5e4;display:flex;gap:10px;align-items:center}
+.tot{background:#0008;padding:3px 10px;border-radius:20px;font-size:15px}
+.res{font:400 40px/1 'Bebas Neue',Impact;letter-spacing:1px;min-height:40px;text-shadow:0 3px 0 #0008}
+/* Roulette */
+.rwrap{display:flex;gap:26px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%}
+.wheelbox{position:relative;width:300px;height:300px;flex:none}
+.wheel{position:absolute;inset:0;border-radius:50%;border:12px solid #6b4416;box-shadow:0 0 0 4px var(--gold),0 20px 50px #000a;transition:transform 5s cubic-bezier(.1,.6,.1,1)}
+.wheel span{position:absolute;left:50%;top:50%;width:22px;height:18px;margin:-9px 0 0 -11px;text-align:center;font:900 11px/18px Inter;color:#fff}
+.hub{position:absolute;inset:34%;border-radius:50%;background:radial-gradient(#3a2508,#1a1004);border:3px solid var(--gold);display:grid;place-items:center;font:400 44px/1 'Bebas Neue',Impact;z-index:2}
+.ptr{position:absolute;left:50%;top:-14px;margin-left:-12px;border:12px solid transparent;border-top:22px solid #fff;z-index:3;filter:drop-shadow(0 2px 3px #000)}
+.rboard{display:grid;grid-template-columns:44px repeat(12,1fr);gap:4px;width:min(620px,100%)}
+.rboard button,.outs button{padding:10px 0;border-radius:8px;font-weight:900;font-size:14px;border:2px solid #ffffff30;transition:.15s}
+.rb-r{background:#c8243a}.rb-b{background:#15171d}.rb-g{background:#13874d}
+.rboard button.sel,.outs button.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 16px var(--gold);transform:scale(1.06)}
+.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:min(620px,100%)}
+.outs button{background:#0b4a2c}
+.histr{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.histr i{font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;animation:rise .3s}
+/* Mines */
+.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(420px,100%)}
+.mgrid button{aspect-ratio:1;border-radius:12px;background:linear-gradient(180deg,#24427e,#162c58);box-shadow:0 5px 0 #0b1a3a;transition:transform .12s}
+.mgrid button:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.2)}
+.mgrid button.gem,.mgrid button.bomb{animation:flipin .35s}
+.mgrid button.gem{background:linear-gradient(180deg,#1fd07a33,#10985a33);box-shadow:inset 0 0 0 2px var(--green)}
+.mgrid button.bomb{background:linear-gradient(180deg,#ff3b4f55,#b8142c55);box-shadow:inset 0 0 0 2px var(--red)}
+.mgrid button.dim{opacity:.4}
+.mgrid svg{width:55%;height:55%;fill:none;stroke-width:2;stroke-linejoin:round}
+.gem svg{stroke:#7dffb6;fill:#1fd07a55}.bomb svg{stroke:#ffb3bb;fill:#ff3b4f66}
+@keyframes flipin{from{transform:rotateY(90deg)}}
+.stat{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.stat div{padding:10px 16px;border-radius:14px;background:#ffffff0c;text-align:center;min-width:110px}
+.stat small{display:block;color:var(--mut);font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1px}
+.stat b{font:400 28px/1.1 'Bebas Neue',Impact;letter-spacing:1px}
+.sel2{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+/* Crash */
+.crbox{position:relative;width:min(760px,100%);height:280px;border-radius:18px;background:#070f22;border:1px solid var(--line);overflow:hidden}
+#crC{width:100%;height:100%;display:block}
+#crNum{position:absolute;inset:0;display:grid;place-items:center;font:400 72px/1 'Bebas Neue',Impact;letter-spacing:2px;text-shadow:0 4px 20px #000;color:#fff}
+#crNum.boom{color:var(--red);animation:shake .3s 2}
+#crNum.out{color:var(--green)}
+.histr .c-lo{background:#ff3b4f33;color:#ff8d99;width:auto;padding:0 10px;border-radius:20px}
+.histr .c-hi{background:#1fd07a33;color:#7dffb6;width:auto;padding:0 10px;border-radius:20px}
+/* Dice */
+#dNum{font:400 96px/1 'Bebas Neue',Impact;letter-spacing:2px}
+#dNum.w{color:var(--green)}#dNum.l{color:var(--red)}
+.track{position:relative;width:min(640px,100%);height:16px;border-radius:10px;background:linear-gradient(90deg,var(--green) 0 var(--p),var(--red) var(--p) 100%)}
+.track i{position:absolute;top:-10px;width:4px;height:36px;margin-left:-2px;background:#fff;border-radius:3px;box-shadow:0 0 10px #fff;transition:left .5s cubic-bezier(.2,1.3,.4,1)}
+input[type=range]{width:min(640px,100%);accent-color:var(--gold);padding:0;border:0;background:none}
+/* Coin */
+.coinst{perspective:900px;width:180px;height:180px}
+.coin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.8s cubic-bezier(.2,.8,.2,1)}
+.coin div{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font:400 64px/1 'Bebas Neue',Impact;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(circle at 35% 30%,#ffe88a,#e0a800 55%,#8a6500);border:6px solid #b88a00;box-shadow:inset 0 0 0 6px #ffd54a88,0 10px 30px #000a;color:#5a3f00}
+.coin .tail{transform:rotateY(180deg);background:radial-gradient(circle at 35% 30%,#e6ecf5,#9aa6ba 55%,#5b6577);border-color:#7c879a;color:#2c3340}
+footer{text-align:center;color:#4f6290;font-size:12px;padding:8px 20px 14px}
+@media (max-width:640px){.logo{font-size:30px}.rboard{grid-template-columns:30px repeat(12,1fr)}.rboard button{font-size:11px}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<header>
+  <a class="ibtn" href="index.html" aria-label="Zum Hub"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></a>
+  <div class="logo">BLITZ<svg viewBox="0 0 24 24"><path d="M13.5 1 3 14h7.5L9 23l11-13.5h-7.5z"/></svg>CASINO</div>
+  <div class="balp"><span class="chip"></span><span id="bal">0</span><button id="refill" class="hidden">+1.000 gratis</button></div>
+</header>
+<nav id="nav"></nav>
+<div class="betbar">
+  <label for="bet">Einsatz</label>
+  <input id="bet" type="number" min="1" value="50" inputmode="numeric">
+  <button class="mini" data-op="half">½</button><button class="mini" data-op="dbl">2×</button><button class="mini" data-op="max">Max</button>
+  <span style="flex:1"></span>
+  <button class="mini chipb" data-set="10">10</button><button class="mini chipb" data-set="50">50</button><button class="mini chipb" data-set="100">100</button><button class="mini chipb" data-set="500">500</button>
+</div>
+<main>
+<!-- Slots -->
+<section class="game" id="g-slots">
+  <h2>Slots</h2>
+  <div class="slot"><div class="reels"><div class="reel"><span>🍒</span></div><div class="reel"><b class="seven">7</b></div><div class="reel"><span>💎</span></div></div></div>
+  <button class="btn gold" id="spin">Drehen</button>
+  <div class="pay" id="pay"></div>
+  <p class="hint">Zwei gleiche Symbole = Einsatz zurück</p>
+</section>
+<!-- Blackjack -->
+<section class="game felt hidden" id="g-bj">
+  <h2>Blackjack</h2>
+  <div class="lbl">Dealer <span class="tot" id="dTot">–</span></div>
+  <div class="hand" id="dHand"></div>
+  <div class="res" id="bjRes"></div>
+  <div class="hand" id="pHand"></div>
+  <div class="lbl">Du <span class="tot" id="pTot">–</span></div>
+  <div class="row">
+    <button class="btn gold" id="bjDeal">Austeilen</button>
+    <button class="btn grn hidden" id="bjHit">Karte</button>
+    <button class="btn red hidden" id="bjStand">Stehen</button>
+    <button class="btn hidden" id="bjDbl">Verdoppeln</button>
+  </div>
+  <p class="hint">Blackjack zahlt 3:2 · Dealer steht ab 17</p>
+</section>
+<!-- Roulette -->
+<section class="game felt hidden" id="g-rl">
+  <h2>Roulette</h2>
+  <div class="rwrap">
+    <div class="wheelbox"><div class="ptr"></div><div class="wheel" id="wheel"></div><div class="hub" id="rHub">–</div></div>
+    <div style="display:grid;gap:10px;justify-items:center;flex:1;min-width:280px">
+      <div class="rboard" id="rboard"></div>
+      <div class="outs" id="outs"></div>
+      <p class="hint" id="rSelL">Wähle ein Feld</p>
+      <button class="btn gold" id="rSpin">Drehen</button>
+    </div>
+  </div>
+  <div class="histr" id="rHist"></div>
+</section>
+<!-- Mines -->
+<section class="game hidden" id="g-mn">
+  <h2>Mines</h2>
+  <div class="row"><span class="hint">Minen:</span><div class="sel2" id="mSel"></div></div>
+  <div class="stat"><div><small>Multiplikator</small><b id="mMul">1,00×</b></div><div><small>Nächster</small><b id="mNext">–</b></div><div><small>Gewinn</small><b id="mWin">0</b></div></div>
+  <div class="mgrid" id="mGrid"></div>
+  <button class="btn gold" id="mBtn">Starten</button>
+</section>
+<!-- Crash -->
+<section class="game hidden" id="g-cr">
+  <h2>Crash</h2>
+  <div class="crbox"><canvas id="crC"></canvas><div id="crNum">1,00×</div></div>
+  <div class="row"><span class="hint">Auto-Auszahlung bei</span><input id="crAuto" type="number" step="0.1" min="0" placeholder="aus" style="width:100px;text-align:center"><span class="hint">×</span></div>
+  <button class="btn gold" id="crBtn">Starten</button>
+  <div class="histr" id="crHist"></div>
+</section>
+<!-- Dice -->
+<section class="game hidden" id="g-dc">
+  <h2>Würfel</h2>
+  <div id="dNum">50,00</div>
+  <div class="track" id="dTrack"><i id="dMark" style="left:50%"></i></div>
+  <input type="range" id="dT" min="2" max="95" value="50">
+  <div class="stat"><div><small>Unter</small><b id="dU">50</b></div><div><small>Chance</small><b id="dC">50 %</b></div><div><small>Multiplikator</small><b id="dM">1,94×</b></div></div>
+  <button class="btn gold" id="dRoll">Würfeln</button>
+</section>
+<!-- Coin -->
+<section class="game hidden" id="g-cf">
+  <h2>Münzwurf</h2>
+  <div class="coinst"><div class="coin" id="coin"><div>K</div><div class="tail">Z</div></div></div>
+  <div class="sel2"><button class="mini on" data-side="K">Kopf</button><button class="mini" data-side="Z">Zahl</button></div>
+  <button class="btn gold" id="cFlip">Werfen · 1,94×</button>
+</section>
+</main>
+<div id="toast"></div>
+<footer>Privates Hobby-Projekt · nur Spielgeld, kein echtes Geld, keine Auszahlung · nur für Spieleabende unter Freunden</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>Math.floor(n).toLocaleString('de-DE'),fx=n=>n.toFixed(2).replace('.',',');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const GAMES=[
+ ['slots','Slots','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14"/>'],
+ ['bj','Blackjack','<rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/>'],
+ ['rl','Roulette','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>'],
+ ['mn','Mines','<path d="M6 3h12l3 6-9 12L3 9zM3 9h18"/>'],
+ ['cr','Crash','<path d="M3 20h18M4 17l5-5 4 3 7-9M15 6h5v5"/>'],
+ ['dc','Würfel','<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/>'],
+ ['cf','Münzwurf','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>']];
+$('#nav').innerHTML=GAMES.map(([id,n,p],i)=>`<button data-g="${id}" class="${i?'':'on'}"><svg class="i" viewBox="0 0 24 24">${p}</svg>${n}</button>`).join('');
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.game').forEach(s=>s.classList.toggle('hidden',s.id!=='g-'+b.dataset.g));localStorage.setItem('bc_tab',b.dataset.g);if(b.dataset.g==='cr'&&!cr)drawCr(0,1)};
+
+/* Guthaben */
+let bal=+localStorage.getItem('bc_bal');if(localStorage.getItem('bc_bal')===null||isNaN(bal))bal=1000;let shown=0;
+function setBal(v){bal=Math.max(0,Math.floor(v));localStorage.setItem('bc_bal',bal);const from=shown,to=bal,t0=performance.now();
+  const f=now=>{const k=Math.min(1,(now-t0)/450);shown=Math.round(from+(to-from)*k);$('#bal').textContent=fmt(shown);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+  $('#refill').classList.toggle('hidden',bal>=100)}
+setBal(bal);
+$('#refill').onclick=()=>{setBal(bal+1000);toast('+1.000 Chips aufgefüllt','win')};
+$('.betbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=$('#bet');let v=+i.value||0;
+  if(b.dataset.set)v=+b.dataset.set;if(b.dataset.op==='half')v=Math.max(1,Math.floor(v/2));if(b.dataset.op==='dbl')v*=2;if(b.dataset.op==='max')v=bal;i.value=Math.max(1,Math.min(v,Math.max(1,bal)))};
+const bet=()=>Math.floor(+$('#bet').value)||0;
+function take(x){const b=x||bet();if(b<1){toast('Einsatz eingeben','lose');return 0}
+  if(b>bal){toast('Nicht genug Chips','lose');const p=$('.balp');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');return 0}
+  unlockAudio();setBal(bal-b);return b}
+function pay(b,m,info){const w=Math.floor(b*m);if(w)setBal(bal+w);
+  if(w>b){toast(`+${fmt(w-b)} Chips${info?' · '+info:''}`,'win');tone([523,659,784,1046],.09)}
+  else if(w===b)toast('Einsatz zurück','push');
+  else{toast(`−${fmt(b-w)} Chips`,'lose');tone([220,160],.15,'square')}}
+let tt;function toast(t,c){const e=$('#toast');e.textContent=t;e.className=c+' show';clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2000)}
+let ac;function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(f,d=.06,type='sine',v=.12){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function tone(fs,d,type){fs.forEach((f,i)=>setTimeout(()=>beep(f,d*1.6,type),i*d*1000))}
+
+/* Slots */
+const SY=[['🍒',30,5],['🍋',25,8],['🔔',20,12],['⭐',13,20],['💎',8,40],['7',4,100]];
+const sym=s=>s[0]==='7'?'<b class="seven">7</b>':`<span>${s[0]}</span>`;
+const rollSym=()=>{let r=Math.random()*100;for(const s of SY)if((r-=s[1])<0)return s;return SY[0]};
+$('#pay').innerHTML=SY.map(s=>`<div>${s[0]==='7'?'<b class="seven" style="font-size:24px">7</b>':s[0]}${s[0]==='7'?'':''} ×3 <b>${s[2]}×</b></div>`).join('');
+$('#spin').onclick=()=>{const b=take();if(!b)return;const btn=$('#spin');btn.disabled=true;const res=[rollSym(),rollSym(),rollSym()],reels=$$('.reel');
+  reels.forEach((el,i)=>{el.className='reel spin';const iv=setInterval(()=>{el.innerHTML=sym(SY[Math.random()*6|0]);beep(300+Math.random()*200,.03,'triangle',.05)},70);
+    setTimeout(()=>{clearInterval(iv);el.innerHTML=sym(res[i]);el.className='reel stop';beep(180,.12,'square',.08)},700+i*380)});
+  setTimeout(()=>{const n=res.map(s=>s[0]);let m=0,hit=[];
+    if(n[0]===n[1]&&n[1]===n[2]){m=res[0][2];hit=[0,1,2]}else if(n[0]===n[1])hit=[0,1];else if(n[1]===n[2])hit=[1,2];else if(n[0]===n[2])hit=[0,2];
+    if(hit.length===2)m=1;hit.forEach(i=>reels[i].classList.add('hit'));pay(b,m,m>1?n[0]+' ×3':'');btn.disabled=false},1550)};
+
+/* Blackjack */
+let shoe=[],bj=null,shownCards=[0,0];
+function draw(){if(shoe.length<30){shoe=[];for(let d=0;d<6;d++)for(const s of '♠♥♦♣')for(const r of ['A','2','3','4','5','6','7','8','9','10','J','Q','K'])shoe.push(r+s);shuffle(shoe)}return shoe.pop()}
+const cv=c=>{const r=c.slice(0,-1);return r==='A'?11:'JQK'.includes(r)?10:+r};
+function total(h){let t=0,a=0;for(const c of h){t+=cv(c);if(c[0]==='A')a++}while(t>21&&a){t-=10;a--}return t}
+const card=(c,hid,nw)=>hid?`<div class="pc back${nw?' new':''}"></div>`:`<div class="pc${'♥♦'.includes(c.slice(-1))?' red':''}${nw?' new':''}"><span>${c.slice(0,-1)}</span><i>${c.slice(-1)}</i><span class="br">${c.slice(0,-1)}</span></div>`;
+function renderBJ(){const live=bj&&!bj.done;
+  $('#pHand').innerHTML=bj?bj.p.map((c,i)=>card(c,0,i>=shownCards[0])).join(''):'';
+  $('#dHand').innerHTML=bj?bj.d.map((c,i)=>card(c,live&&i===1,i>=shownCards[1]||(i===1&&bj.done&&bj.flip))).join(''):'';
+  if(bj){shownCards=[bj.p.length,bj.d.length];bj.flip=0}
+  $('#pTot').textContent=bj?total(bj.p):'–';$('#dTot').textContent=bj?(live?cv(bj.d[0]):total(bj.d)):'–';
+  $('#bjDeal').classList.toggle('hidden',live);['#bjHit','#bjStand','#bjDbl'].forEach(s=>$(s).classList.toggle('hidden',!live));
+  $('#bjDbl').disabled=!(live&&bj.p.length===2&&bal>=bj.b)}
+function bjEnd(m,txt){bj.flip=bj.done?0:1;bj.done=true;renderBJ();$('#bjRes').textContent=txt;pay(bj.b,m)}
+$('#bjDeal').onclick=()=>{const b=take();if(!b)return;shownCards=[0,0];bj={b,p:[draw(),draw()],d:[draw(),draw()],done:false};$('#bjRes').textContent='';renderBJ();beep(500,.05);
+  const p=total(bj.p)===21,d=total(bj.d)===21;
+  if(p||d)p&&d?bjEnd(1,'Beide Blackjack'):p?bjEnd(2.5,'Blackjack!'):bjEnd(0,'Dealer Blackjack')};
+$('#bjHit').onclick=()=>{bj.p.push(draw());renderBJ();beep(500,.05);const t=total(bj.p);if(t>21)bjEnd(0,'Überkauft');else if(t===21)$('#bjStand').click()};
+$('#bjStand').onclick=()=>{if(bj.done)return;bj.done=true;bj.flip=1;renderBJ();$$('#g-bj .row .btn').forEach(x=>x.disabled=true);
+  const step=()=>{if(total(bj.d)<17){bj.d.push(draw());renderBJ();beep(500,.05);setTimeout(step,550);return}
+    $$('#g-bj .row .btn').forEach(x=>x.disabled=false);const p=total(bj.p),d=total(bj.d);
+    d>21?bjEnd(2,'Dealer überkauft'):p>d?bjEnd(2,'Gewonnen'):p===d?bjEnd(1,'Unentschieden'):bjEnd(0,'Dealer gewinnt')};setTimeout(step,500)};
+$('#bjDbl').onclick=()=>{if(!take(bj.b))return;bj.b*=2;bj.p.push(draw());renderBJ();if(total(bj.p)>21)bjEnd(0,'Überkauft');else $('#bjStand').click()};
+renderBJ();
+
+/* Roulette */
+const WH=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const col=n=>n===0?'g':RED.has(n)?'r':'b',SEG=360/37;
+$('#wheel').style.background=`conic-gradient(${WH.map((n,i)=>`${{g:'#13874d',r:'#c8243a',b:'#15171d'}[col(n)]} ${i*SEG}deg ${(i+1)*SEG}deg`).join(',')})`;
+$('#wheel').innerHTML=WH.map((n,i)=>`<span style="transform:rotate(${(i+.5)*SEG}deg) translateY(-124px)">${n}</span>`).join('');
+let rb=`<button class="rb-g" data-t="n" data-v="0" style="grid-row:1/4">0</button>`;
+for(let n=1;n<=36;n++)rb+=`<button class="rb-${col(n)}" data-t="n" data-v="${n}" style="grid-column:${Math.ceil(n/3)+1};grid-row:${3-(n-1)%3}">${n}</button>`;
+$('#rboard').innerHTML=rb;
+$('#outs').innerHTML=[['d',1,'1–12'],['d',2,'13–24'],['d',3,'25–36'],['l',0,'1–18'],['e',0,'Gerade'],['c','r','Rot'],['c','b','Schwarz'],['o',0,'Ungerade'],['h',0,'19–36']].map(([t,v,l])=>`<button data-t="${t}" data-v="${v}" ${t==='c'?`class="rb-${v}"`:''}>${l}</button>`).join('');
+let rSel=null,rRot=0,rBusy=false;
+const MUL={n:36,d:3,l:2,h:2,e:2,o:2,c:2};
+document.querySelector('#g-rl').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||rBusy)return;$$('#g-rl .sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+  rSel={t:b.dataset.t,v:b.dataset.t==='c'?b.dataset.v:+b.dataset.v,l:b.dataset.t==='n'?'Zahl '+b.dataset.v:b.textContent};$('#rSelL').textContent=`Wette: ${rSel.l} · zahlt ${MUL[rSel.t]}×`});
+const rWin=(s,n)=>({n:n===s.v,c:col(n)===s.v,e:n>0&&n%2===0,o:n%2===1,l:n>=1&&n<=18,h:n>=19,d:n>0&&Math.ceil(n/12)===s.v})[s.t];
+$('#rSpin').onclick=()=>{if(rBusy)return;if(!rSel){toast('Erst ein Feld wählen','lose');return}const b=take();if(!b)return;rBusy=true;$('#rSpin').disabled=true;
+  const n=Math.random()*37|0,i=WH.indexOf(n),s={...rSel};$('#rHub').textContent='';
+  rRot=rRot-(((rRot%360)+360)%360)+360*6-(i+.5)*SEG+(Math.random()-.5)*SEG*.6;$('#wheel').style.transform=`rotate(${rRot}deg)`;
+  let k=0;const tick=()=>{if(k++<26){beep(900,.02,'triangle',.05);setTimeout(tick,60+k*k*.6)}};tick();
+  setTimeout(()=>{$('#rHub').textContent=n;$('#rHub').style.color={g:'#1fd07a',r:'#ff5a6b',b:'#fff'}[col(n)];
+    const h=$('#rHist');h.insertAdjacentHTML('afterbegin',`<i class="rb-${col(n)}">${n}</i>`);while(h.children.length>14)h.lastChild.remove();
+    pay(b,rWin(s,n)?MUL[s.t]:0,s.l);rBusy=false;$('#rSpin').disabled=false},5100)};
+
+/* Mines */
+const GEM='<svg viewBox="0 0 24 24"><path d="M6 3h12l3 6-9 12L3 9zM3 9h18"/></svg>',BOMB='<svg viewBox="0 0 24 24"><circle cx="11" cy="14" r="7"/><path d="M15 8l3-3M18 2v2M21 5h-2"/></svg>';
+let mines=3,mn=null;
+$('#mSel').innerHTML=[1,3,5,10,15,24].map(n=>`<button class="mini${n===3?' on':''}" data-m="${n}">${n}</button>`).join('');
+$('#mSel').onclick=e=>{const b=e.target.closest('button');if(!b||(mn&&mn.live))return;mines=+b.dataset.m;$$('#mSel button').forEach(x=>x.classList.toggle('on',x===b));mStat()};
+const mMul=(k,m)=>{let x=.97;for(let i=0;i<k;i++)x*=(25-i)/(25-m-i);return x};
+function mStat(){const k=mn?mn.open:0,m=mn?mn.m:mines;$('#mMul').textContent=fx(k?mMul(k,m):1)+'×';$('#mNext').textContent=k<25-m?fx(mMul(k+1,m))+'×':'–';$('#mWin').textContent=mn&&k?fmt(mn.b*mMul(k,m)):0;
+  $('#mBtn').textContent=mn&&mn.live?(k?`Auszahlen ${fmt(mn.b*mMul(k,m))}`:'Feld aufdecken…'):'Starten';$('#mBtn').disabled=!!(mn&&mn.live&&!k)}
+function mGrid(){$('#mGrid').innerHTML=Array.from({length:25},(_,i)=>`<button data-i="${i}" ${mn&&mn.live?'':'disabled'}></button>`).join('')}
+function mReveal(){$$('#mGrid button').forEach((b,i)=>{b.disabled=true;if(!b.className){b.className=(mn.set.has(i)?'bomb':'gem')+' dim';b.innerHTML=mn.set.has(i)?BOMB:GEM}})}
+$('#mBtn').onclick=()=>{if(mn&&mn.live){const m=mMul(mn.open,mn.m);mn.live=false;mReveal();pay(mn.b,m,fx(m)+'×');mStat();return}
+  const b=take();if(!b)return;const set=new Set(shuffle([...Array(25).keys()]).slice(0,mines));mn={b,m:mines,set,open:0,live:true};mGrid();mStat()};
+$('#mGrid').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!mn||!mn.live)return;const i=+b.dataset.i;b.disabled=true;
+  if(mn.set.has(i)){b.className='bomb';b.innerHTML=BOMB;mn.live=false;tone([300,150,80],.12,'sawtooth');mReveal();pay(mn.b,0);mStat();return}
+  b.className='gem';b.innerHTML=GEM;mn.open++;beep(600+mn.open*40,.12);mStat();if(mn.open===25-mn.m)$('#mBtn').click()};
+mGrid();mStat();
+
+/* Crash */
+let cr=null;const crH=[];
+$('#crBtn').onclick=()=>{if(cr&&cr.live){if(!cr.out)crOut();return}const b=take();if(!b)return;
+  const r=Math.random();cr={b,pt:Math.min(1000,Math.max(1,Math.floor(97/(1-r))/100)),t0:performance.now(),live:true,out:0,auto:+String($('#crAuto').value).replace(',','.')||0,pts:[]};
+  $('#crNum').className='';requestAnimationFrame(crLoop)};
+function crOut(at){const m=at||cr.pts[cr.pts.length-1][1];cr.out=m;$('#crNum').classList.add('out');pay(cr.b,m,fx(m)+'×')}
+function crLoop(now){const t=(now-cr.t0)/1000,raw=Math.exp(.1*t);
+  if(!cr.out&&cr.auto>=1.01&&cr.auto<=cr.pt&&raw>=cr.auto)crOut(cr.auto);
+  let m=raw;if(raw>=cr.pt){m=cr.pt;cr.live=false}cr.pts.push([t,m]);drawCr(t,m);
+  const btn=$('#crBtn');
+  if(cr.live){$('#crNum').textContent=fx(m)+'×';btn.textContent=cr.out?`Ausgezahlt bei ${fx(cr.out)}×`:`Auszahlen ${fmt(cr.b*m)}`;btn.disabled=!!cr.out;
+    if(Math.floor(t*4)!==Math.floor((t-.017)*4))beep(300+m*40,.02,'triangle',.03);requestAnimationFrame(crLoop)}
+  else{$('#crNum').className='boom';$('#crNum').textContent='Crash bei '+fx(cr.pt)+'×';tone([200,120],.15,'sawtooth');if(!cr.out)pay(cr.b,0);
+    btn.textContent='Starten';btn.disabled=false;crH.unshift(cr.pt);crH.length=Math.min(crH.length,12);
+    $('#crHist').innerHTML=crH.map(p=>`<i class="${p>=2?'c-hi':'c-lo'}">${fx(p)}×</i>`).join('')}}
+function drawCr(t,m){const c=$('#crC'),d=devicePixelRatio||1,W=c.width=c.clientWidth*d,H=c.height=c.clientHeight*d,x=c.getContext('2d');
+  x.strokeStyle='#ffffff10';x.lineWidth=d;for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,H*i/5);x.lineTo(W,H*i/5);x.stroke()}
+  if(!cr||!cr.pts.length)return;const mt=Math.max(6,t*1.1),mm=Math.max(2,m*1.2),P=([a,b])=>[a/mt*W,H-(b-1)/(mm-1)*H*.92];
+  const live=cr.live,c1=live?'#1fd07a':'#ff3b4f';const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c1+'55');g.addColorStop(1,c1+'00');
+  x.beginPath();x.moveTo(0,H);cr.pts.forEach(p=>x.lineTo(...P(p)));const L=P(cr.pts[cr.pts.length-1]);x.lineTo(L[0],H);x.fillStyle=g;x.fill();
+  x.beginPath();cr.pts.forEach((p,i)=>i?x.lineTo(...P(p)):x.moveTo(...P(p)));x.strokeStyle=c1;x.lineWidth=4*d;x.lineJoin='round';x.shadowColor=c1;x.shadowBlur=14*d;x.stroke();
+  x.beginPath();x.arc(L[0],L[1],7*d,0,7);x.fillStyle='#fff';x.fill()}
+
+/* Würfel */
+function dUI(){const t=+$('#dT').value,m=97/t;$('#dU').textContent=t;$('#dC').textContent=t+' %';$('#dM').textContent=fx(m)+'×';$('#dTrack').style.setProperty('--p',t+'%')}
+$('#dT').oninput=dUI;dUI();
+$('#dRoll').onclick=()=>{const b=take();if(!b)return;const btn=$('#dRoll');btn.disabled=true;const t=+$('#dT').value,res=Math.random()*100,n=$('#dNum');n.className='';let k=0;
+  const iv=setInterval(()=>{n.textContent=fx(Math.random()*100);beep(400+Math.random()*400,.03,'triangle',.05);if(++k>12){clearInterval(iv);n.textContent=fx(res);$('#dMark').style.left=res+'%';
+    const w=res<t;n.className=w?'w':'l';pay(b,w?97/t:0,fx(97/t)+'×');btn.disabled=false}},55)};
+
+/* Münzwurf */
+let side='K',coinRot=0;
+$('#g-cf .sel2').onclick=e=>{const b=e.target.closest('button');if(!b)return;side=b.dataset.side;$$('#g-cf .sel2 button').forEach(x=>x.classList.toggle('on',x===b))};
+$('#cFlip').onclick=()=>{const b=take();if(!b)return;const btn=$('#cFlip');btn.disabled=true;const r=Math.random()<.5?'K':'Z';
+  coinRot=coinRot-(coinRot%360)+1800+(r==='Z'?180:0);$('#coin').style.transform=`rotateY(${coinRot}deg)`;beep(800,.05);
+  setTimeout(()=>{pay(b,r===side?1.94:0,r==='K'?'Kopf':'Zahl');if(r!==side)toast(`${r==='K'?'Kopf':'Zahl'} · −${fmt(b)} Chips`,'lose');btn.disabled=false},1850)};
+{const t=localStorage.getItem('bc_tab');if(t&&$(`#nav [data-g="${t}"]`))$(`#nav [data-g="${t}"]`).click()}
+drawCr(0,1);
+</script>
+</body>
+</html>
